@@ -3579,15 +3579,15 @@
         };
       }
 
-      function renderClassReferenceStrip() {
+      function renderClassReferenceStrip(showImages) {
         const examples = [
           { key: 'cat_std', label: 'Katze', sub: 'mögliche Kategorie' },
           { key: 'dog_std', label: 'Hund', sub: 'mögliche Kategorie' },
           { key: 'car_std', label: 'Auto', sub: 'mögliche Kategorie' }
         ];
-        return el('div', { className: 'class-preview-grid', 'aria-label': 'Übersicht der 3 möglichen Bildkategorien' }, examples.map((ex) => (
+        return el('div', { className: 'class-preview-grid', 'aria-label': 'Übersicht der 3 möglichen Kategorien' }, examples.map((ex) => (
           el('div', { className: 'class-preview-card' }, [
-            createSvgImageBox(ex.key, 'class-preview-img'),
+            showImages ? createSvgImageBox(ex.key, 'class-preview-img') : null,
             el('div', {}, [
               el('div', { className: 'class-preview-title', text: ex.label }),
               el('div', { className: 'class-preview-sub', text: ex.sub })
@@ -3668,8 +3668,8 @@
                 })
               ])
             ]),
-            renderClassReferenceStrip(),
-            el('div', { className: 'muted', style: 'margin-bottom: 10px; font-size: 0.86rem;', text: 'Hinweis: Diese 3 Beispielbilder zeigen nur die möglichen Kategorien. Welches Motiv in deiner Aufgabe steckt, weißt du noch nicht.' }),
+            renderClassReferenceStrip(false),
+            el('div', { className: 'muted', style: 'margin-bottom: 10px; font-size: 0.86rem;', text: 'Hinweis: Das sind die 3 möglichen Kategorien. Welches Motiv in deiner Aufgabe steckt, weißt du noch nicht.' }),
             widgets.table,
             el('p', {
               className: 'muted',
@@ -3747,7 +3747,7 @@
                 ])
               : el('span', { className: 'muted', text: 'Gewichte fest (Inferenz-Modus)' })
           ]),
-          renderClassReferenceStrip(),
+          renderClassReferenceStrip(!isTraining),
           el('div', { className: 'muted', style: 'font-weight: 600;', text: `Eingangsvektor aus Schicht 2: [${features.join(', ')}]` }),
           vectorStrip,
           widgets.table,
