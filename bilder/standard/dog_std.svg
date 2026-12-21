@@ -1,0 +1,30 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef6ee"/>
+            <rect y="186" width="240" height="54" fill="#cde0c8"/>
+            <!-- Schwanz (hinter dem Körper) -->
+            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#472d16" stroke-width="16" stroke-linecap="round"/>
+            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#8b5e34" stroke-width="10" stroke-linecap="round"/>
+            <!-- Hintere Beine (hinter dem Körper) -->
+            <rect x="92" y="150" width="16" height="50" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="152" y="150" width="16" height="50" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
+            <!-- Körper -->
+            <rect x="82" y="114" width="98" height="52" rx="22" fill="#a87544" stroke="#472d16" stroke-width="3"/>
+            <!-- Vordere Beine (sauber am Körper) -->
+            <rect x="108" y="150" width="16" height="52" rx="7" fill="#b7824e" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="166" y="150" width="16" height="52" rx="7" fill="#b7824e" stroke="#472d16" stroke-width="2.5"/>
+            <!-- Hinteres Schlappohr (hinter Kopf & Schnauze) -->
+            <path d="M58 66 C42 70 36 104 46 122 C54 132 66 116 66 88 Z" fill="#6b4423" stroke="#472d16" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Halsband (sitzt unter dem Kopf, hinter dem vorderen Ohr) -->
+            <rect x="66" y="114" width="42" height="10" rx="4" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+            <!-- Kopf -->
+            <circle cx="76" cy="88" r="31" fill="#b7824e" stroke="#472d16" stroke-width="3"/>
+            <!-- Schnauze -->
+            <ellipse cx="48" cy="98" rx="19" ry="14" fill="#d9b38a" stroke="#472d16" stroke-width="2.5"/>
+            <ellipse cx="34" cy="94" rx="7" ry="5.5" fill="#1e293b"/>
+            <path d="M39 105 Q50 110 59 104" fill="none" stroke="#472d16" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Auge -->
+            <circle cx="68" cy="82" r="5" fill="#1e293b"/>
+            <circle cx="69.5" cy="80.5" r="1.6" fill="#fff"/>
+            <!-- Vorderes Schlappohr (vor Kopf & Halsband) -->
+            <path d="M84 66 C106 64 118 106 102 132 C92 146 78 134 80 104 Z" fill="#6b4423" stroke="#472d16" stroke-width="3" stroke-linejoin="round"/>
+          </svg>

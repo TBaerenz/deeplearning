@@ -1,0 +1,29 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#ffffff"/>
+            <line x1="28" y1="202" x2="212" y2="202" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <!-- Schattenriss -->
+            <path d="
+              M148 198
+              L148 158
+              C150 132 138 112 126 102
+              C140 94 146 76 142 60
+              L150 28
+              L126 48
+              C116 44 102 44 92 48
+              L68 28
+              L76 60
+              C72 78 80 96 96 104
+              C82 118 76 144 82 198
+              L98 198
+              L100 156
+              L114 156
+              L116 198
+              L132 198
+              L132 172
+              C166 176 196 154 198 122
+              C198 106 184 96 174 106
+              C182 110 186 118 184 128
+              C180 148 164 162 146 160
+              Z"
+              fill="#0f172a" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+          </svg>

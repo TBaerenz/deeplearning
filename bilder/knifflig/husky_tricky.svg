@@ -1,0 +1,27 @@
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef4f8"/>
+            <rect y="186" width="240" height="54" fill="#cbd5e1"/>
+            <!-- Buschige Rute -->
+            <path d="M178 122 C214 108 218 76 196 64 C188 78 182 100 174 118 Z" fill="#64748b" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 4 lange Beine -->
+            <rect x="86" y="144" width="15" height="56" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="108" y="146" width="15" height="54" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="148" y="144" width="15" height="56" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="166" y="146" width="15" height="54" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Körper -->
+            <rect x="82" y="106" width="102" height="50" rx="18" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+            <path d="M84 134 C108 156 156 152 182 132 L182 144 C158 160 108 162 84 146 Z" fill="#f1f5f9"/>
+            <!-- Auffällig spitze Dreiecks-Ohren -->
+            <polygon points="62,62 56,14 86,52" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="66,54 62,27 80,50" fill="#e2e8f0"/>
+            <polygon points="82,58 92,16 106,62" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="87,53 93,28 100,56" fill="#e2e8f0"/>
+            <!-- Kopf & lange Schnauze -->
+            <circle cx="78" cy="84" r="30" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+            <polygon points="56,74 22,90 26,106 66,106" fill="#f1f5f9" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="26" cy="92" rx="6.5" ry="5" fill="#0f172a"/>
+            <!-- Gesichtsmaske -->
+            <path d="M54 78 C64 66 86 68 92 86 C86 104 62 106 54 94 Z" fill="#f1f5f9"/>
+            <circle cx="70" cy="82" r="4.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+            <circle cx="70" cy="82" r="2" fill="#0f172a"/>
+          </svg>

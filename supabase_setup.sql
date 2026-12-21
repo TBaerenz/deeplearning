@@ -35,7 +35,7 @@ create table if not exists public.rooms (
   round_number integer not null default 0 check (round_number >= 0),
   image_set text not null default 'standard'
     check (image_set in ('standard', 'tricky')),
-  mode text not null default 'inference'
+  mode text not null default 'training'
     check (mode in ('inference', 'training')),
   auto_advance boolean not null default false,
   created_at timestamptz not null default now(),
@@ -580,7 +580,7 @@ create or replace function public.create_room(
   p_code text,
   p_pin text,
   p_image_set text default 'standard',
-  p_mode text default 'inference',
+  p_mode text default 'training',
   p_auto_advance boolean default false
 )
 returns jsonb
@@ -813,7 +813,7 @@ create or replace function public.teacher_start_round(
   p_code text,
   p_pin text,
   p_image_set text default 'standard',
-  p_mode text default 'inference',
+  p_mode text default 'training',
   p_auto_advance boolean default false
 )
 returns jsonb

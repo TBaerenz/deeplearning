@@ -840,6 +840,66 @@
       cursor: not-allowed;
     }
 
+    /* Compact 3-class reference strip in Phase 3 */
+    .class-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .class-preview-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .class-preview-img {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .class-preview-img svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .class-preview-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .class-preview-sub {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .layer3-substeps {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--ink-muted);
+    }
+
+    .layer3-substeps span.active {
+      color: var(--accent);
+    }
+
     /* Softmax results bars */
     .scores-grid {
       display: grid;
@@ -1255,7 +1315,8 @@
         height: 22px;
       }
 
-      .scores-grid {
+      .scores-grid,
+      .class-preview-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -1709,29 +1770,32 @@
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#eef6ee"/>
             <rect y="186" width="240" height="54" fill="#cde0c8"/>
-            <!-- Schwanz -->
-            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#8b5e34" stroke-width="11" stroke-linecap="round"/>
-            <!-- 4 Beine -->
-            <rect x="86" y="148" width="16" height="52" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
-            <rect x="108" y="150" width="16" height="50" rx="7" fill="#a87544" stroke="#472d16" stroke-width="2.5"/>
-            <rect x="148" y="148" width="16" height="52" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
-            <rect x="164" y="150" width="16" height="50" rx="7" fill="#a87544" stroke="#472d16" stroke-width="2.5"/>
+            <!-- Schwanz (hinter dem Körper) -->
+            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#472d16" stroke-width="16" stroke-linecap="round"/>
+            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#8b5e34" stroke-width="10" stroke-linecap="round"/>
+            <!-- Hintere Beine (hinter dem Körper) -->
+            <rect x="92" y="150" width="16" height="50" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="152" y="150" width="16" height="50" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
             <!-- Körper -->
-            <rect x="80" y="112" width="102" height="54" rx="22" fill="#a87544" stroke="#472d16" stroke-width="3"/>
+            <rect x="82" y="114" width="98" height="52" rx="22" fill="#a87544" stroke="#472d16" stroke-width="3"/>
+            <!-- Vordere Beine (sauber am Körper) -->
+            <rect x="108" y="150" width="16" height="52" rx="7" fill="#b7824e" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="166" y="150" width="16" height="52" rx="7" fill="#b7824e" stroke="#472d16" stroke-width="2.5"/>
+            <!-- Hinteres Schlappohr (hinter Kopf & Schnauze) -->
+            <path d="M58 66 C42 70 36 104 46 122 C54 132 66 116 66 88 Z" fill="#6b4423" stroke="#472d16" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Halsband (sitzt unter dem Kopf, hinter dem vorderen Ohr) -->
+            <rect x="66" y="114" width="42" height="10" rx="4" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
             <!-- Kopf -->
-            <circle cx="76" cy="90" r="32" fill="#b7824e" stroke="#472d16" stroke-width="3"/>
+            <circle cx="76" cy="88" r="31" fill="#b7824e" stroke="#472d16" stroke-width="3"/>
             <!-- Schnauze -->
-            <ellipse cx="48" cy="100" rx="20" ry="15" fill="#d9b38a" stroke="#472d16" stroke-width="2.5"/>
-            <ellipse cx="35" cy="95" rx="7" ry="5.5" fill="#1e293b"/>
-            <path d="M40 107 Q52 112 60 106" fill="none" stroke="#472d16" stroke-width="2.2" stroke-linecap="round"/>
-            <!-- Deutliche Schlappohren -->
-            <path d="M84 68 C108 66 118 112 102 134 C92 146 78 134 80 106 Z" fill="#6b4423" stroke="#472d16" stroke-width="3" stroke-linejoin="round"/>
-            <path d="M62 66 C48 68 42 104 52 118 C60 128 66 112 66 86 Z" fill="#6b4423" stroke="#472d16" stroke-width="2.5" opacity="0.6"/>
+            <ellipse cx="48" cy="98" rx="19" ry="14" fill="#d9b38a" stroke="#472d16" stroke-width="2.5"/>
+            <ellipse cx="34" cy="94" rx="7" ry="5.5" fill="#1e293b"/>
+            <path d="M39 105 Q50 110 59 104" fill="none" stroke="#472d16" stroke-width="2.2" stroke-linecap="round"/>
             <!-- Auge -->
-            <circle cx="68" cy="84" r="5" fill="#1e293b"/>
-            <circle cx="69.5" cy="82.5" r="1.6" fill="#fff"/>
-            <!-- Halsband -->
-            <rect x="64" y="114" width="38" height="10" rx="4" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+            <circle cx="68" cy="82" r="5" fill="#1e293b"/>
+            <circle cx="69.5" cy="80.5" r="1.6" fill="#fff"/>
+            <!-- Vorderes Schlappohr (vor Kopf & Halsband) -->
+            <path d="M84 66 C106 64 118 106 102 132 C92 146 78 134 80 104 Z" fill="#6b4423" stroke="#472d16" stroke-width="3" stroke-linejoin="round"/>
           </svg>`
         },
         car_std: {
@@ -1870,27 +1934,52 @@
           set: 'tricky',
           title: 'Katze im Karton',
           trueLabel: 'cat',
-          hint: 'Störbild: Karton dominiert, Ohren sind verdeckt (täuscht Auto/Kasten!).',
-          demoFeatures: [0, 1, 0, 3, 2],
+          hint: 'Störbild: Katze schaut klar erkennbar heraus, aber der große Karton dominiert die Rechteck-Kanten.',
+          demoFeatures: [1, 2, 0, 3, 2],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#f5f3ef"/>
             <rect y="196" width="240" height="44" fill="#ddd6ca"/>
-            <!-- Flacher Katzenkopf knapp im Karton (Ohren hinter Lasche verdeckt!) -->
-            <path d="M88 100 C88 76 152 76 152 100 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
-            <circle cx="106" cy="91" r="4.5" fill="#facc15"/>
-            <circle cx="134" cy="91" r="4.5" fill="#facc15"/>
-            <circle cx="106" cy="91" r="2" fill="#0f172a"/>
-            <circle cx="134" cy="91" r="2" fill="#0f172a"/>
-            <polygon points="116,97 124,97 120,101" fill="#f472b6"/>
-            <!-- Große aufgeklappte Kartonlasche, verdeckt Seiten/Ohrenansatz -->
-            <polygon points="44,96 72,62 114,62 110,96" fill="#c29563" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
-            <polygon points="196,96 168,62 126,62 130,96" fill="#c29563" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
-            <!-- Dominanter großer rechteckiger Pappkarton -->
-            <rect x="34" y="96" width="172" height="106" rx="4" fill="#d4a373" stroke="#6b4423" stroke-width="3.5"/>
-            <line x1="34" y1="126" x2="206" y2="126" stroke="#a67c52" stroke-width="3"/>
-            <rect x="106" y="96" width="28" height="46" fill="#e6ccb2" opacity="0.65" stroke="#8a5a36" stroke-width="1.5"/>
+            <!-- Hintere aufgeklappte Kartonlaschen (hinter der Katze) -->
+            <polygon points="36,112 18,76 96,72 104,112" fill="#b88956" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="204,112 222,76 144,72 136,112" fill="#b88956" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Dunkle Karton-Innenseite -->
+            <rect x="40" y="102" width="160" height="22" fill="#6b4423"/>
+            <!-- Gebogener Katzenschwanz rechts hinter dem Karton -->
+            <path d="M198 156 C224 146 226 108 212 86" fill="none" stroke="#1e293b" stroke-width="17" stroke-linecap="round"/>
+            <path d="M198 156 C224 146 226 108 212 86" fill="none" stroke="#475569" stroke-width="11" stroke-linecap="round"/>
+            <!-- Katzenschultern (vor der dunklen Öffnung) -->
+            <ellipse cx="120" cy="116" rx="46" ry="26" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+            <!-- Deutlich erkennbare Katzenohren (bewusst kompakter als Standard-Katze) -->
+            <polygon points="88,68 84,34 114,54" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="93,61 90,43 108,55" fill="#efb6b0"/>
+            <polygon points="152,68 156,34 126,54" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="147,61 150,43 132,55" fill="#efb6b0"/>
+            <!-- Katzenkopf -->
+            <ellipse cx="120" cy="80" rx="36" ry="29" fill="#475569" stroke="#1e293b" stroke-width="3"/>
+            <!-- Stirnstreifen -->
+            <path d="M112 56 L112 65 M120 54 L120 66 M128 56 L128 65" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Augen mit senkrechter Pupille -->
+            <ellipse cx="106" cy="79" rx="6.5" ry="6" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+            <ellipse cx="134" cy="79" rx="6.5" ry="6" fill="#facc15" stroke="#1e293b" stroke-width="1.5"/>
+            <ellipse cx="106" cy="79" rx="2" ry="4.5" fill="#0f172a"/>
+            <ellipse cx="134" cy="79" rx="2" ry="4.5" fill="#0f172a"/>
+            <circle cx="108" cy="77" r="1.4" fill="#fff"/>
+            <circle cx="136" cy="77" r="1.4" fill="#fff"/>
+            <!-- Rosa Nase, Schnauze & Schnurrhaare -->
+            <polygon points="115,88 125,88 120,93" fill="#f472b6"/>
+            <path d="M120 93 Q115 99 110 96 M120 93 Q125 99 130 96" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+            <path d="M96 90 L64 85 M95 95 L63 97 M144 90 L176 85 M145 95 L177 97" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Dominanter großer rechteckiger Pappkarton (Vorderseite) -->
+            <rect x="36" y="112" width="168" height="92" rx="4" fill="#d4a373" stroke="#6b4423" stroke-width="3.5"/>
+            <line x1="36" y1="138" x2="204" y2="138" stroke="#a67c52" stroke-width="2.5"/>
+            <rect x="106" y="112" width="28" height="44" fill="#e6ccb2" opacity="0.7" stroke="#8a5a36" stroke-width="1.5"/>
+            <!-- Zwei Pfoten über dem Kartonrand -->
+            <ellipse cx="90" cy="112" rx="14" ry="8" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <path d="M85 111 L85 117 M95 111 L95 117" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>
+            <ellipse cx="150" cy="112" rx="14" ry="8" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <path d="M145 111 L145 117 M155 111 L155 117" stroke="#cbd5e1" stroke-width="1.6" stroke-linecap="round"/>
             <!-- Kleines Paket-Symbol -->
-            <path d="M52 174 L68 174 M52 182 L76 182" stroke="#6b4423" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M52 178 L70 178 M52 186 L78 186" stroke="#6b4423" stroke-width="2.5" stroke-linecap="round"/>
           </svg>`
         },
         cat_comic_tricky: {
@@ -2293,7 +2382,12 @@
         gridData: new Array(256).fill(0),
         canvasSnapshot: null,
         layer2Features: [null, null, null, null, null],
-        layer3Weights: cloneWeights(DEFAULT_WEIGHTS),
+        layer3Weights: {
+          cat: [0, 0, 0, 0, 0],
+          dog: [0, 0, 0, 0, 0],
+          car: [0, 0, 0, 0, 0]
+        },
+        layer3Step: 'weights', // 'weights' | 'apply'
         revealTab: 'evaluated', // 'evaluated' | 'started'
         activePipelineId: null,
 
@@ -2302,7 +2396,7 @@
         teacherDashboard: null,
         teacherSetup: {
           imageSet: 'standard',
-          mode: 'inference',
+          mode: 'training',
           autoAdvance: false
         },
         teacherFilter: 'all', // 'all' | 'wrong' | 'correct'
@@ -2314,9 +2408,9 @@
 
         // Formularwerte
         form: {
-          studentCode: 'INFO10',
+          studentCode: '',
           studentNick: '',
-          teacherCode: 'INFO10',
+          teacherCode: '',
           teacherPin: '',
           teacherCreate: true
         }
@@ -2366,9 +2460,20 @@
               ? nextState.task.submitted_features.slice()
               : [null, null, null, null, null];
           } else if (phase === 'layer3') {
-            state.layer3Weights = nextState.task && nextState.task.submitted_weights
-              ? cloneWeights(nextState.task.submitted_weights)
-              : cloneWeights(DEFAULT_WEIGHTS);
+            if (nextState.task && nextState.task.submitted_weights) {
+              state.layer3Weights = cloneWeights(nextState.task.submitted_weights);
+              state.layer3Step = 'apply';
+            } else if (nextState.room.mode === 'training') {
+              state.layer3Weights = {
+                cat: [0, 0, 0, 0, 0],
+                dog: [0, 0, 0, 0, 0],
+                car: [0, 0, 0, 0, 0]
+              };
+              state.layer3Step = 'weights';
+            } else {
+              state.layer3Weights = cloneWeights(DEFAULT_WEIGHTS);
+              state.layer3Step = 'apply';
+            }
           } else if (phase === 'reveal') {
             state.revealTab = 'evaluated';
           }
@@ -3005,7 +3110,7 @@
             id: 'student-code',
             type: 'text',
             className: 'input input-code',
-            placeholder: 'z. B. INFO10',
+            placeholder: 'Raumcode eingeben',
             maxlength: '16',
             autocomplete: 'off',
             value: state.form.studentCode,
@@ -3063,7 +3168,7 @@
             id: 'teacher-code',
             type: 'text',
             className: 'input input-code',
-            placeholder: 'z. B. INFO10',
+            placeholder: 'Raumcode eingeben',
             maxlength: '16',
             autocomplete: 'off',
             value: state.form.teacherCode,
@@ -3335,7 +3440,8 @@
         }));
       }
 
-      function createLayer3Widgets(features, weights, editable, onWeightChange) {
+      function createLayer3Widgets(features, weights, editable, onWeightChange, showVector) {
+        const useVector = showVector !== false;
         const cellRefs = {};
         const sumRefs = {};
         const scoreRefs = {};
@@ -3343,8 +3449,10 @@
         const thead = el('thead', {}, [
           el('tr', {}, [
             el('th', { text: 'Klasse' }),
-            ...FEATURES.map((f, i) => el('th', { text: `${i + 1}. ${f.label} (${features[i]})` })),
-            el('th', { text: 'Summe' })
+            ...FEATURES.map((f, i) => el('th', {
+              text: useVector ? `${i + 1}. ${f.label} (${features[i]})` : `${i + 1}. ${f.label}`
+            })),
+            ...(useVector ? [el('th', { text: 'Summe' })] : [])
           ])
         ]);
 
@@ -3357,9 +3465,9 @@
           ];
           for (let i = 0; i < 5; i++) {
             const valueSpan = el('span', { className: 'weight-val' });
-            const contribSpan = el('span', { className: 'weight-contrib' });
+            const contribSpan = useVector ? el('span', { className: 'weight-contrib' }) : null;
             const cellBox = el('div', { className: 'weight-cell-box' }, [
-              el('div', { className: 'weight-row-top' }, [valueSpan, contribSpan])
+              el('div', { className: 'weight-row-top' }, contribSpan ? [valueSpan, contribSpan] : [valueSpan])
             ]);
 
             let slider = null;
@@ -3409,9 +3517,11 @@
             cellRefs[cls.key].push({ valueSpan, contribSpan, slider, minusBtn, plusBtn });
             cells.push(el('td', {}, [cellBox]));
           }
-          const sumTd = el('td', { className: 'mono', style: 'font-weight: 700; font-size: 1rem;' });
-          sumRefs[cls.key] = sumTd;
-          cells.push(sumTd);
+          if (useVector) {
+            const sumTd = el('td', { className: 'mono', style: 'font-weight: 700; font-size: 1rem;' });
+            sumRefs[cls.key] = sumTd;
+            cells.push(sumTd);
+          }
           return el('tr', {}, cells);
         }));
 
@@ -3437,15 +3547,15 @@
               const contrib = math.contribs[cls.key][i];
               const ref = cellRefs[cls.key][i];
               ref.valueSpan.className = wVal > 0 ? 'weight-val pos' : wVal < 0 ? 'weight-val neg' : 'weight-val';
-              ref.valueSpan.textContent = `× ${formatSigned(wVal)}`;
-              ref.contribSpan.textContent = `= ${formatSigned(contrib)}`;
+              ref.valueSpan.textContent = useVector ? `× ${formatSigned(wVal)}` : formatSigned(wVal);
+              if (ref.contribSpan) ref.contribSpan.textContent = `= ${formatSigned(contrib)}`;
               if (ref.slider && document.activeElement !== ref.slider) {
                 ref.slider.value = String(wVal);
               }
               if (ref.minusBtn) ref.minusBtn.disabled = wVal <= -2;
               if (ref.plusBtn) ref.plusBtn.disabled = wVal >= 2;
             }
-            sumRefs[cls.key].textContent = formatSigned(math.scores[cls.key]);
+            if (sumRefs[cls.key]) sumRefs[cls.key].textContent = formatSigned(math.scores[cls.key]);
 
             const sr = scoreRefs[cls.key];
             const isWin = math.winner === cls.key;
@@ -3469,8 +3579,25 @@
         };
       }
 
+      function renderClassReferenceStrip() {
+        const examples = [
+          { key: 'cat_std', label: 'Katze', sub: 'mögliche Kategorie' },
+          { key: 'dog_std', label: 'Hund', sub: 'mögliche Kategorie' },
+          { key: 'car_std', label: 'Auto', sub: 'mögliche Kategorie' }
+        ];
+        return el('div', { className: 'class-preview-grid', 'aria-label': 'Übersicht der 3 möglichen Bildkategorien' }, examples.map((ex) => (
+          el('div', { className: 'class-preview-card' }, [
+            createSvgImageBox(ex.key, 'class-preview-img'),
+            el('div', {}, [
+              el('div', { className: 'class-preview-title', text: ex.label }),
+              el('div', { className: 'class-preview-sub', text: ex.sub })
+            ])
+          ])
+        )));
+      }
+
       function renderWeightsTable(features, weights, editable, onChange) {
-        return createLayer3Widgets(features, weights, editable, onChange);
+        return createLayer3Widgets(features, weights, editable, onChange, true);
       }
 
       function renderStudentLayer3(s) {
@@ -3496,35 +3623,41 @@
         const isTraining = s.room.mode === 'training';
         const features = task.layer2_features || [0, 0, 0, 0, 0];
 
-        const vectorStrip = el('div', { className: 'vector-strip' }, FEATURES.map((f, i) => (
-          el('div', { className: 'vector-item' }, [
-            el('div', { className: 'vector-val', text: String(features[i]) }),
-            el('div', { className: 'vector-label', text: `${i + 1}. ${f.label}` })
-          ])
-        )));
-
-        const widgets = createLayer3Widgets(features, state.layer3Weights, isTraining);
-
-        return el('section', { className: 'card' }, [
-          el('div', { className: 'card-header' }, [
-            el('div', {}, [
-              el('div', {
-                className: 'eyebrow',
-                text: `Runde ${s.room.round_number} · Schicht 3 von 3 · ${isTraining ? 'Trainings-Modus (Gewichte drehen)' : 'Inferenz-Modus (Standard-Gewichte)'}`
-              }),
-              el('h2', { text: 'Gewichtete Entscheidung berechnen' }),
-              el('p', {
-                className: 'lead',
-                text: isTraining
-                  ? 'Stelle die Schieberegler oder −/+ Tasten (-2 bis +2) ein und beobachte, wie sich Punktzahlen und Prozentbalken (Softmax) live verändern.'
-                  : 'Du siehst ausschließlich diese 5 Zahlenwerte – weder Bild noch Skizze. Jedes Merkmal wird mit seinem Gewicht multipliziert und addiert (Softmax zeigt die Wahrscheinlichkeit). Hinweis: Zum freien Einstellen der Gewichte kann die Lehrkraft oben auf „Training (drehen)“ umschalten.'
-              })
+        // Schritt 3a: Im Standard-Modus legen SuS ihre Gewichte fest,
+        // BEVOR sie den anonymen 5er-Vektor aus Schicht 2 sehen.
+        if (isTraining && state.layer3Step === 'weights') {
+          const widgets = createLayer3Widgets([0, 0, 0, 0, 0], state.layer3Weights, true, null, false);
+          return el('section', { className: 'card' }, [
+            el('div', { className: 'layer3-substeps' }, [
+              el('span', { className: 'active', text: '1. Eigene Gewichte festlegen' }),
+              el('span', { text: '→', 'aria-hidden': 'true' }),
+              el('span', { text: '2. Zahlenwerte anwenden' })
             ]),
-            isTraining
-              ? el('button', {
+            el('div', { className: 'card-header' }, [
+              el('div', {}, [
+                el('div', { className: 'eyebrow', text: `Runde ${s.room.round_number} · Schicht 3 von 3 · Schritt 1 von 2` }),
+                el('h2', { text: 'Welche Merkmale sprechen für welches Bild?' }),
+                el('p', {
+                  className: 'lead',
+                  text: 'Hier siehst du zum ersten Mal die 3 möglichen Kategorien – noch nicht die Zahlen aus Schicht 2. Überlege: Wie prägnant sind z. B. spitze Dreiecke oben bei einem Hund oder einer Katze? Lege deine Gewichte (-2 bis +2) fest.'
+                })
+              ]),
+              el('div', { className: 'row-wrap' }, [
+                el('button', {
                   type: 'button',
                   className: 'btn btn-sm',
-                  text: 'Standard-Gewichte',
+                  text: 'Alle auf 0',
+                  onClick: () => {
+                    for (const cls of CLASSES) {
+                      state.layer3Weights[cls.key] = [0, 0, 0, 0, 0];
+                    }
+                    widgets.update();
+                  }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm',
+                  text: 'Beispiel-Gewichte',
                   onClick: () => {
                     const defaults = cloneWeights(DEFAULT_WEIGHTS);
                     for (const cls of CLASSES) {
@@ -3533,8 +3666,88 @@
                     widgets.update();
                   }
                 })
+              ])
+            ]),
+            renderClassReferenceStrip(),
+            el('div', { className: 'muted', style: 'margin-bottom: 10px; font-size: 0.86rem;', text: 'Hinweis: Diese 3 Beispielbilder zeigen nur die möglichen Kategorien. Welches Motiv in deiner Aufgabe steckt, weißt du noch nicht.' }),
+            widgets.table,
+            el('p', {
+              className: 'muted',
+              style: 'margin-top: 12px; font-size: 0.84rem;',
+              text: 'Bedeutung: +2 = spricht sehr stark dafür · 0 = egal / kein Unterschied · -2 = spricht sehr stark dagegen.'
+            }),
+            el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 20px;' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-primary btn-lg',
+                text: 'Gewichte speichern & Zahlen aus Schicht 2 zeigen →',
+                onClick: () => {
+                  state.layer3Step = 'apply';
+                  render();
+                }
+              })
+            ])
+          ]);
+        }
+
+        const vectorStrip = el('div', { className: 'vector-strip' }, FEATURES.map((f, i) => (
+          el('div', { className: 'vector-item' }, [
+            el('div', { className: 'vector-val', text: String(features[i]) }),
+            el('div', { className: 'vector-label', text: `${i + 1}. ${f.label}` })
+          ])
+        )));
+
+        const widgets = createLayer3Widgets(features, state.layer3Weights, isTraining, null, true);
+
+        return el('section', { className: 'card' }, [
+          isTraining
+            ? el('div', { className: 'layer3-substeps' }, [
+                el('span', { text: '1. Eigene Gewichte festlegen' }),
+                el('span', { text: '→', 'aria-hidden': 'true' }),
+                el('span', { className: 'active', text: '2. Zahlenwerte anwenden' })
+              ])
+            : null,
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('div', {
+                className: 'eyebrow',
+                text: `Runde ${s.room.round_number} · Schicht 3 von 3 · ${isTraining ? 'Schritt 2 von 2 · Auswertung' : 'Inferenz-Modus (Standard-Gewichte)'}`
+              }),
+              el('h2', { text: 'Gewichtete Entscheidung berechnen' }),
+              el('p', {
+                className: 'lead',
+                text: isTraining
+                  ? 'Jetzt siehst du die 5 anonymen Zahlenwerte aus Schicht 2 – weiterhin ohne Skizze oder Originalbild. Prüfe, wie deine gewählten Gewichte entscheiden (du kannst sie bei Bedarf noch nachjustieren).'
+                  : 'Du siehst ausschließlich diese 5 Zahlenwerte – weder Bild noch Skizze. Jedes Merkmal wird mit seinem festen Standard-Gewicht multipliziert und addiert.'
+              })
+            ]),
+            isTraining
+              ? el('div', { className: 'row-wrap' }, [
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-sm',
+                    text: '← Gewichte anpassen',
+                    onClick: () => {
+                      state.layer3Step = 'weights';
+                      render();
+                    }
+                  }),
+                  el('button', {
+                    type: 'button',
+                    className: 'btn btn-sm',
+                    text: 'Beispiel-Gewichte',
+                    onClick: () => {
+                      const defaults = cloneWeights(DEFAULT_WEIGHTS);
+                      for (const cls of CLASSES) {
+                        state.layer3Weights[cls.key] = defaults[cls.key];
+                      }
+                      widgets.update();
+                    }
+                  })
+                ])
               : el('span', { className: 'muted', text: 'Gewichte fest (Inferenz-Modus)' })
           ]),
+          renderClassReferenceStrip(),
           el('div', { className: 'muted', style: 'font-weight: 600;', text: `Eingangsvektor aus Schicht 2: [${features.join(', ')}]` }),
           vectorStrip,
           widgets.table,
@@ -3542,7 +3755,7 @@
           el('p', {
             className: 'muted',
             style: 'margin-top: 12px; font-size: 0.84rem;',
-            text: 'Rechnung je Zelle: Merkmal × Gewicht = Beitrag. „Runde Form“ zählt für alle Klassen gleich (+1), sodass runde Formen allein keine Klasse verraten. Die Prozentwerte entstehen über die Softmax-Funktion.'
+            text: 'Rechnung je Zelle: Merkmal × Gewicht = Beitrag. Die Prozentwerte entstehen über die Softmax-Funktion.'
           }),
           el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 20px;' }, [
             el('button', {
@@ -3808,20 +4021,20 @@
               el('div', { className: 'segmented' }, [
                 el('button', {
                   type: 'button',
+                  className: state.teacherSetup.mode === 'training' ? 'active' : '',
+                  text: 'Gewichte frei (Schüler wählen)',
+                  onClick: () => {
+                    state.teacherSetup.mode = 'training';
+                    teacherAction('teacher_update_settings', { p_mode: 'training' });
+                  }
+                }),
+                el('button', {
+                  type: 'button',
                   className: state.teacherSetup.mode === 'inference' ? 'active' : '',
                   text: 'Inferenz (fest)',
                   onClick: () => {
                     state.teacherSetup.mode = 'inference';
                     teacherAction('teacher_update_settings', { p_mode: 'inference' });
-                  }
-                }),
-                el('button', {
-                  type: 'button',
-                  className: state.teacherSetup.mode === 'training' ? 'active' : '',
-                  text: 'Training (drehen)',
-                  onClick: () => {
-                    state.teacherSetup.mode = 'training';
-                    teacherAction('teacher_update_settings', { p_mode: 'training' });
                   }
                 })
               ])
