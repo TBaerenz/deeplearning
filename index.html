@@ -1,0 +1,4149 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>#deeplearning – Wir sind das Tiefe Neuronale Netz</title>
+  <meta name="description" content="Interaktive Klassen-Webapp für Informatik Klasse 10: Schichten, Merkmale und Gewichtungen eines tiefen neuronalen Netzes gemeinsam erleben." />
+  <meta property="og:title" content="#deeplearning" />
+  <meta property="og:description" content="Interaktive Klassen-Webapp für Informatik Klasse 10: Wir sind das Tiefe Neuronale Netz." />
+  <meta http-equiv="Referrer-Policy" content="no-referrer" />
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-muted: #eef2f6;
+      --border: #d7dfe8;
+      --border-strong: #b8c4d4;
+      --ink: #141e2b;
+      --ink-secondary: #4e5d6c;
+      --ink-muted: #667586;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --err: #b91c1c;
+      --err-soft: #fef2f2;
+      --err-border: #fecaca;
+      --warn: #92400e;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --cat-color: #1d4ed8;
+      --dog-color: #0f766e;
+      --car-color: #b45309;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --shadow-sm: 0 1px 2px rgba(20, 30, 43, 0.05);
+      --shadow-lg: 0 16px 40px rgba(20, 30, 43, 0.16);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Top bar: 3 clean zones */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      font-family: inherit;
+    }
+
+    .brand:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      min-width: 0;
+    }
+
+    .nav-link {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border-bottom: 2px solid transparent;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+
+    .nav-link:hover {
+      color: var(--ink);
+    }
+
+    .nav-link.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .topbar-meta {
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Main container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    .container-narrow {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    /* Quiet inline mode notice */
+    .notice-bar {
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .notice-bar strong {
+      font-weight: 600;
+    }
+
+    .error-banner {
+      background: var(--err-soft);
+      border: 1px solid var(--err-border);
+      color: var(--err);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 60;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    /* Surfaces */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .eyebrow {
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 3vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 650;
+      line-height: 1.3;
+    }
+
+    .lead {
+      margin: 10px 0 0;
+      font-size: 1rem;
+      color: var(--ink-secondary);
+      max-width: 66ch;
+    }
+
+    .muted {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Buttons & inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.1;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      transition: background 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: #9aa8ba;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      background: var(--surface);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: var(--err-soft);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+    }
+
+    .btn-lg {
+      min-height: 50px;
+      padding: 12px 24px;
+      font-size: 1rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 1rem;
+      transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .input-code {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Segmented controls */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      min-height: 36px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 150ms var(--ease), color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .segmented button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    /* Landing layout */
+    .landing-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 28px;
+      align-items: start;
+      margin-top: 12px;
+    }
+
+    .pipeline-preview {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .stage-item strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .stage-item span {
+      font-size: 0.86rem;
+      color: var(--ink-secondary);
+      display: block;
+      line-height: 1.4;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .row-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* Phase strip */
+    .phase-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: var(--ink-muted);
+    }
+
+    .phase-step {
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+    }
+
+    .phase-step.done {
+      color: var(--ok);
+    }
+
+    .phase-step.current {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .phase-sep {
+      color: var(--border-strong);
+      user-select: none;
+    }
+
+    /* Split sandbox (Layer 1 & 2) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+      align-items: start;
+    }
+
+    .media-frame {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .svg-box {
+      width: 240px;
+      height: 240px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-box svg,
+    .svg-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .draw-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .draw-canvas {
+      width: 264px;
+      height: 264px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-sm);
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .pixel-grid {
+      width: 264px;
+      height: 264px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      grid-template-rows: repeat(16, 1fr);
+      border: 2px solid var(--ink);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    .pixel-cell {
+      border-right: 1px solid rgba(20, 30, 43, 0.08);
+      border-bottom: 1px solid rgba(20, 30, 43, 0.08);
+      background: #ffffff;
+      cursor: pointer;
+    }
+
+    .pixel-cell.on {
+      background: #000000;
+    }
+
+    /* Layer 2 feature rating */
+    .feature-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature-row {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .feature-name {
+      font-weight: 600;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .feature-index {
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      margin-right: 6px;
+      font-size: 0.85rem;
+    }
+
+    .rating-group {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(52px, 1fr));
+      gap: 8px;
+    }
+
+    .rating-btn {
+      min-height: 48px;
+      min-width: 52px;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.1;
+      transition: background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .rating-btn small {
+      font-family: var(--font-sans);
+      font-size: 0.65rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .rating-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .rating-btn.active small {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    /* Layer 3 vector & weights matrix */
+    .vector-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin: 16px 0 22px;
+    }
+
+    .vector-item {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .vector-val {
+      font-family: var(--font-mono);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .vector-label {
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
+      margin-top: 6px;
+      line-height: 1.25;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .weights-table {
+      width: 100%;
+      min-width: 660px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+      background: var(--surface);
+    }
+
+    .weights-table th,
+    .weights-table td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .weights-table thead th {
+      background: var(--surface-subtle);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      font-size: 0.84rem;
+    }
+
+    .weights-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .weight-cell-box {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .weight-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .weight-val {
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .weight-val.pos {
+      color: var(--ok);
+    }
+
+    .weight-val.neg {
+      color: var(--err);
+    }
+
+    .weight-contrib {
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+    }
+
+    .weight-slider {
+      width: 100%;
+      min-height: 28px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .weight-slider:disabled {
+      cursor: not-allowed;
+      opacity: 0.65;
+    }
+
+    /* Softmax results bars */
+    .scores-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .score-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+      transition: border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+
+    .score-card.winner {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .score-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .score-class {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .score-pct {
+      font-family: var(--font-mono);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .score-raw {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+      font-family: var(--font-mono);
+    }
+
+    .bar-track {
+      height: 10px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 200ms var(--ease);
+    }
+
+    .bar-cat { background: var(--cat-color); }
+    .bar-dog { background: var(--dog-color); }
+    .bar-car { background: var(--car-color); }
+
+    /* Progress bar */
+    .progress-wrap {
+      margin-top: 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 10px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 250ms var(--ease);
+    }
+
+    /* Waiting state */
+    .waiting-card {
+      text-align: center;
+      padding: 36px 24px;
+    }
+
+    .waiting-count {
+      font-family: var(--font-mono);
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 12px 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Reveal chain */
+    .chain-flow {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 0.9fr) 28px minmax(0, 1fr);
+      gap: 10px;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    .chain-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .chain-step {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .chain-step-title {
+      font-size: 0.82rem;
+      font-weight: 650;
+      color: var(--ink-secondary);
+    }
+
+    .chain-mini-img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chain-mini-img svg,
+    .chain-mini-img img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .outcome-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-weight: 650;
+      font-size: 1rem;
+      border: 1px solid transparent;
+    }
+
+    .outcome-ok {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .outcome-err {
+      background: var(--err-soft);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    /* Teacher dashboard */
+    .beamer-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .room-code-big {
+      font-family: var(--font-mono);
+      font-size: clamp(2.1rem, 4vw, 3rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .control-block label.block-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.92rem;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .participant-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .participant-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .participant-name {
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .participant-state {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .participant-state.done {
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--surface-subtle);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      margin-top: 4px;
+    }
+
+    .chain-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .chain-tile {
+      text-align: left;
+      font-family: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 150ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .chain-tile:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .chain-tile.tile-err {
+      border-color: var(--err-border);
+      background: var(--err-soft);
+    }
+
+    .chain-tile.tile-ok {
+      border-color: var(--ok-border);
+      background: var(--ok-soft);
+    }
+
+    .tile-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tile-verdict {
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .tile-verdict.ok { color: var(--ok); }
+    .tile-verdict.err { color: var(--err); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 30, 43, 0.56);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 980px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .vec-list-compact {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.82rem;
+    }
+
+    .vec-list-compact div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive adjustments (iPad portrait & phones) */
+    @media (max-width: 920px) {
+      .landing-grid,
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .chain-flow {
+        grid-template-columns: 1fr;
+      }
+
+      .chain-arrow {
+        transform: rotate(90deg);
+        height: 22px;
+      }
+
+      .scores-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 16px 14px 48px;
+      }
+
+      .card {
+        padding: 18px 16px;
+      }
+
+      .vector-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .pipeline-preview {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar-inner {
+        padding: 10px 14px;
+        gap: 10px;
+      }
+
+      .topbar-meta {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="brand-btn">#deeplearning</button>
+      <div class="topbar-nav" id="topbar-nav"></div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </div>
+  </header>
+
+  <main class="container" id="app"></main>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * KONFIGURATION (Supabase)
+       * Trage hier nach dem Ausführen von supabase_setup.sql die Daten aus
+       * Supabase -> Project Settings -> API ein.
+       *
+       * Bleiben beide Felder leer, startet automatisch der lokale
+       * Offline-/Demo-Testmodus mit 2 virtuellen Mitschülern (Lina & Ben),
+       * damit du die App ohne Server direkt im Browser testen kannst.
+       * =================================================================== */
+      const SUPABASE_URL = '';
+      const SUPABASE_ANON_KEY = '';
+
+      const POLL_INTERVAL_MS = 1500;
+      const DEMO_DB_KEY = 'dl_demo_db_v1';
+      const STUDENT_SESSION_KEY = 'dl_student_session_v1';
+      const TEACHER_SESSION_KEY = 'dl_teacher_session_v1';
+
+      const IS_DEMO_MODE = !(
+        SUPABASE_URL.trim().startsWith('https://') &&
+        SUPABASE_ANON_KEY.trim().length > 20
+      );
+
+      /* =====================================================================
+       * FACHLICHE KONSTANTEN (Merkmale, Klassen, Standard-Gewichte)
+       * =================================================================== */
+      const FEATURES = [
+        { key: 'pointy_ears', label: 'Spitze Dreiecke oben' },
+        { key: 'round_head', label: 'Runde Form / Kopf' },
+        { key: 'legs', label: 'Längliche Balken / Beine' },
+        { key: 'box_shape', label: 'Rechteckige Kastenform' },
+        { key: 'wheels', label: 'Räder / Kreise unten' }
+      ];
+
+      const RATING_LABELS = ['nicht da', 'wenig', 'deutlich', 'stark da'];
+
+      const CLASSES = [
+        { key: 'cat', label: 'Katze', barClass: 'bar-cat' },
+        { key: 'dog', label: 'Hund', barClass: 'bar-dog' },
+        { key: 'car', label: 'Auto', barClass: 'bar-car' }
+      ];
+
+      const CLASS_LABEL_MAP = {
+        cat: 'Katze',
+        dog: 'Hund',
+        car: 'Auto'
+      };
+
+      const DEFAULT_WEIGHTS = {
+        cat: [2, 2, 1, -1, -2],
+        dog: [-1, 1, 2, 1, -2],
+        car: [-2, -1, -2, 2, 2]
+      };
+
+      function cloneWeights(w) {
+        return {
+          cat: w.cat.slice(),
+          dog: w.dog.slice(),
+          car: w.car.slice()
+        };
+      }
+
+      /* =====================================================================
+       * LOKALER BILDPOOL (Inline-SVGs, 0 externe Requests)
+       * =================================================================== */
+      const IMAGE_POOL = {
+        cat_std: {
+          key: 'cat_std',
+          set: 'standard',
+          title: 'Katze (Standard)',
+          trueLabel: 'cat',
+          hint: 'Sitzende Katze mit spitzen Ohren, rundem Kopf und Beinen.',
+          demoFeatures: [3, 2, 1, 0, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef4fa"/>
+            <rect y="188" width="240" height="52" fill="#d8e3ec"/>
+            <!-- Schwanz -->
+            <path d="M150 178 C192 178 206 146 190 120" fill="none" stroke="#8a5a36" stroke-width="14" stroke-linecap="round"/>
+            <path d="M150 178 C192 178 206 146 190 120" fill="none" stroke="#5c3a21" stroke-width="3" stroke-linecap="round"/>
+            <!-- Körper -->
+            <ellipse cx="118" cy="148" rx="44" ry="48" fill="#c98b55" stroke="#5c3a21" stroke-width="3"/>
+            <ellipse cx="118" cy="156" rx="22" ry="30" fill="#f3dfc4"/>
+            <!-- Vorderbeine -->
+            <rect x="92" y="156" width="18" height="44" rx="9" fill="#c98b55" stroke="#5c3a21" stroke-width="3"/>
+            <rect x="126" y="156" width="18" height="44" rx="9" fill="#c98b55" stroke="#5c3a21" stroke-width="3"/>
+            <ellipse cx="101" cy="200" rx="12" ry="7" fill="#f3dfc4" stroke="#5c3a21" stroke-width="2.5"/>
+            <ellipse cx="135" cy="200" rx="12" ry="7" fill="#f3dfc4" stroke="#5c3a21" stroke-width="2.5"/>
+            <!-- Spitze Ohren -->
+            <polygon points="82,76 74,26 112,56" fill="#c98b55" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="88,66 82,38 105,57" fill="#efb6b0"/>
+            <polygon points="154,76 162,26 124,56" fill="#c98b55" stroke="#5c3a21" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="148,66 154,38 131,57" fill="#efb6b0"/>
+            <!-- Kopf -->
+            <circle cx="118" cy="84" r="38" fill="#c98b55" stroke="#5c3a21" stroke-width="3"/>
+            <!-- Tigerstreifen -->
+            <path d="M110 50 L110 62 M118 48 L118 64 M126 50 L126 62" stroke="#6b4022" stroke-width="3" stroke-linecap="round"/>
+            <!-- Augen, Nase, Schnurrhaare -->
+            <ellipse cx="104" cy="80" rx="5.5" ry="6.5" fill="#1e293b"/>
+            <ellipse cx="132" cy="80" rx="5.5" ry="6.5" fill="#1e293b"/>
+            <circle cx="106" cy="78" r="1.8" fill="#fff"/>
+            <circle cx="134" cy="78" r="1.8" fill="#fff"/>
+            <polygon points="113,92 123,92 118,98" fill="#d9777f"/>
+            <path d="M118 98 Q112 105 107 101 M118 98 Q124 105 129 101" fill="none" stroke="#5c3a21" stroke-width="2" stroke-linecap="round"/>
+            <path d="M96 94 L66 90 M96 99 L66 102 M140 94 L170 90 M140 99 L170 102" stroke="#3f2d1f" stroke-width="2" stroke-linecap="round"/>
+          </svg>`
+        },
+        dog_std: {
+          key: 'dog_std',
+          set: 'standard',
+          title: 'Hund (Standard)',
+          trueLabel: 'dog',
+          hint: 'Hund mit hängenden Schlappohren, rundem Kopf und 4 Beinen.',
+          demoFeatures: [0, 2, 3, 2, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef6ee"/>
+            <rect y="186" width="240" height="54" fill="#cde0c8"/>
+            <!-- Schwanz -->
+            <path d="M174 128 Q206 104 202 80" fill="none" stroke="#8b5e34" stroke-width="11" stroke-linecap="round"/>
+            <!-- 4 Beine -->
+            <rect x="86" y="148" width="16" height="52" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="108" y="150" width="16" height="50" rx="7" fill="#a87544" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="148" y="148" width="16" height="52" rx="7" fill="#7c522c" stroke="#472d16" stroke-width="2.5"/>
+            <rect x="164" y="150" width="16" height="50" rx="7" fill="#a87544" stroke="#472d16" stroke-width="2.5"/>
+            <!-- Körper -->
+            <rect x="80" y="112" width="102" height="54" rx="22" fill="#a87544" stroke="#472d16" stroke-width="3"/>
+            <!-- Kopf -->
+            <circle cx="76" cy="90" r="32" fill="#b7824e" stroke="#472d16" stroke-width="3"/>
+            <!-- Schnauze -->
+            <ellipse cx="48" cy="100" rx="20" ry="15" fill="#d9b38a" stroke="#472d16" stroke-width="2.5"/>
+            <ellipse cx="35" cy="95" rx="7" ry="5.5" fill="#1e293b"/>
+            <path d="M40 107 Q52 112 60 106" fill="none" stroke="#472d16" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- Deutliche Schlappohren -->
+            <path d="M84 68 C108 66 118 112 102 134 C92 146 78 134 80 106 Z" fill="#6b4423" stroke="#472d16" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M62 66 C48 68 42 104 52 118 C60 128 66 112 66 86 Z" fill="#6b4423" stroke="#472d16" stroke-width="2.5" opacity="0.6"/>
+            <!-- Auge -->
+            <circle cx="68" cy="84" r="5" fill="#1e293b"/>
+            <circle cx="69.5" cy="82.5" r="1.6" fill="#fff"/>
+            <!-- Halsband -->
+            <rect x="64" y="114" width="38" height="10" rx="4" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+          </svg>`
+        },
+        car_std: {
+          key: 'car_std',
+          set: 'standard',
+          title: 'Auto (Standard)',
+          trueLabel: 'car',
+          hint: 'Limousine in Seitenansicht mit rechteckiger Karosserie und 2 Rädern.',
+          demoFeatures: [0, 0, 0, 3, 3],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef4fa"/>
+            <rect y="168" width="240" height="72" fill="#475569"/>
+            <line x1="12" y1="204" x2="54" y2="204" stroke="#f8fafc" stroke-width="5" stroke-dasharray="28 24"/>
+            <line x1="92" y1="204" x2="232" y2="204" stroke="#f8fafc" stroke-width="5" stroke-dasharray="28 24"/>
+            <!-- Dach / Fahrgastraum -->
+            <polygon points="56,118 82,78 158,78 184,118" fill="#dc2626" stroke="#7f1d1d" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Fenster -->
+            <polygon points="68,114 88,86 118,86 118,114" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
+            <polygon points="124,114 124,86 154,86 172,114" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Karosserie -->
+            <rect x="24" y="114" width="192" height="48" rx="10" fill="#ef4444" stroke="#7f1d1d" stroke-width="3"/>
+            <rect x="20" y="140" width="16" height="12" rx="4" fill="#fef08a" stroke="#7f1d1d" stroke-width="2"/>
+            <rect x="206" y="138" width="12" height="14" rx="3" fill="#fca5a5" stroke="#7f1d1d" stroke-width="2"/>
+            <line x1="120" y1="114" x2="120" y2="160" stroke="#7f1d1d" stroke-width="2.5"/>
+            <line x1="100" y1="130" x2="112" y2="130" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+            <!-- 2 große runde Räder -->
+            <circle cx="70" cy="162" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="70" cy="162" r="11" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+            <circle cx="170" cy="162" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="170" cy="162" r="11" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          </svg>`
+        },
+        cat_front: {
+          key: 'cat_front',
+          set: 'standard',
+          title: 'Katze (frontal)',
+          trueLabel: 'cat',
+          hint: 'Graue Katze von vorne sitzend mit großen spitzen Ohren.',
+          demoFeatures: [3, 3, 2, 0, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#f3f4f6"/>
+            <rect y="186" width="240" height="54" fill="#e5e7eb"/>
+            <!-- Körper -->
+            <ellipse cx="120" cy="158" rx="48" ry="42" fill="#6b7280" stroke="#374151" stroke-width="3"/>
+            <!-- Brust -->
+            <ellipse cx="120" cy="148" rx="22" ry="26" fill="#f9fafb"/>
+            <!-- 2 Vorderbeine -->
+            <rect x="86" y="148" width="22" height="54" rx="11" fill="#6b7280" stroke="#374151" stroke-width="3"/>
+            <rect x="132" y="148" width="22" height="54" rx="11" fill="#6b7280" stroke="#374151" stroke-width="3"/>
+            <ellipse cx="97" cy="202" rx="14" ry="8" fill="#f9fafb" stroke="#374151" stroke-width="2.5"/>
+            <ellipse cx="143" cy="202" rx="14" ry="8" fill="#f9fafb" stroke="#374151" stroke-width="2.5"/>
+            <!-- Große spitze Ohren -->
+            <polygon points="74,80 62,20 112,56" fill="#6b7280" stroke="#374151" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="82,70 72,34 102,58" fill="#d1d5db"/>
+            <polygon points="166,80 178,20 128,56" fill="#6b7280" stroke="#374151" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="158,70 168,34 138,58" fill="#d1d5db"/>
+            <!-- Kopf -->
+            <circle cx="120" cy="92" r="44" fill="#6b7280" stroke="#374151" stroke-width="3"/>
+            <!-- Augen -->
+            <ellipse cx="102" cy="88" rx="8" ry="9" fill="#bbf7d0" stroke="#374151" stroke-width="2"/>
+            <ellipse cx="138" cy="88" rx="8" ry="9" fill="#bbf7d0" stroke="#374151" stroke-width="2"/>
+            <ellipse cx="102" cy="88" rx="3" ry="6" fill="#111827"/>
+            <ellipse cx="138" cy="88" rx="3" ry="6" fill="#111827"/>
+            <polygon points="114,102 126,102 120,109" fill="#f9a8d4"/>
+            <path d="M120 109 Q113 116 106 112 M120 109 Q127 116 134 112" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M90 102 L50 96 M90 108 L50 112 M150 102 L190 96 M150 108 L190 112" stroke="#1f2937" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>`
+        },
+        van_std: {
+          key: 'van_std',
+          set: 'standard',
+          title: 'Lieferwagen / Bus',
+          trueLabel: 'car',
+          hint: 'Kastenförmiges Fahrzeug mit klarer Rechteckform und 2 runden Rädern.',
+          demoFeatures: [0, 0, 0, 3, 3],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef4fa"/>
+            <rect y="170" width="240" height="70" fill="#475569"/>
+            <line x1="0" y1="206" x2="240" y2="206" stroke="#f8fafc" stroke-width="4" stroke-dasharray="26 22"/>
+            <!-- Großer Kasten -->
+            <rect x="26" y="64" width="188" height="100" rx="8" fill="#eab308" stroke="#713f12" stroke-width="3"/>
+            <!-- Fenster -->
+            <rect x="40" y="78" width="42" height="34" rx="4" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="92" y="78" width="42" height="34" rx="4" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="144" y="78" width="42" height="34" rx="4" fill="#bae6fd" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Windschutzscheibe rechts -->
+            <rect x="196" y="78" width="18" height="36" rx="3" fill="#bae6fd" stroke="#1e293b" stroke-width="2"/>
+            <!-- Zierlinie -->
+            <line x1="26" y1="128" x2="214" y2="128" stroke="#713f12" stroke-width="3"/>
+            <!-- Tür -->
+            <rect x="194" y="138" width="14" height="10" rx="2" fill="#fef08a" stroke="#713f12" stroke-width="1.5"/>
+            <!-- 2 Räder -->
+            <circle cx="72" cy="164" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="72" cy="164" r="10" fill="#cbd5e1"/>
+            <circle cx="168" cy="164" r="24" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="168" cy="164" r="10" fill="#cbd5e1"/>
+          </svg>`
+        },
+        husky_tricky: {
+          key: 'husky_tricky',
+          set: 'tricky',
+          title: 'Schäferhund / Husky',
+          trueLabel: 'dog',
+          hint: 'Störbild: Hund mit auffällig spitzen Ohren (täuscht das Katzen-Gewicht!).',
+          demoFeatures: [3, 2, 3, 1, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#eef4f8"/>
+            <rect y="186" width="240" height="54" fill="#cbd5e1"/>
+            <!-- Buschige Rute -->
+            <path d="M178 122 C214 108 218 76 196 64 C188 78 182 100 174 118 Z" fill="#64748b" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 4 lange Beine -->
+            <rect x="86" y="144" width="15" height="56" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="108" y="146" width="15" height="54" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="148" y="144" width="15" height="56" rx="6" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <rect x="166" y="146" width="15" height="54" rx="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.5"/>
+            <!-- Körper -->
+            <rect x="82" y="106" width="102" height="50" rx="18" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+            <path d="M84 134 C108 156 156 152 182 132 L182 144 C158 160 108 162 84 146 Z" fill="#f1f5f9"/>
+            <!-- Auffällig spitze Dreiecks-Ohren -->
+            <polygon points="62,62 56,14 86,52" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="66,54 62,27 80,50" fill="#e2e8f0"/>
+            <polygon points="82,58 92,16 106,62" fill="#475569" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="87,53 93,28 100,56" fill="#e2e8f0"/>
+            <!-- Kopf & lange Schnauze -->
+            <circle cx="78" cy="84" r="30" fill="#64748b" stroke="#1e293b" stroke-width="3"/>
+            <polygon points="56,74 22,90 26,106 66,106" fill="#f1f5f9" stroke="#1e293b" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="26" cy="92" rx="6.5" ry="5" fill="#0f172a"/>
+            <!-- Gesichtsmaske -->
+            <path d="M54 78 C64 66 86 68 92 86 C86 104 62 106 54 94 Z" fill="#f1f5f9"/>
+            <circle cx="70" cy="82" r="4.5" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+            <circle cx="70" cy="82" r="2" fill="#0f172a"/>
+          </svg>`
+        },
+        cat_box_tricky: {
+          key: 'cat_box_tricky',
+          set: 'tricky',
+          title: 'Katze im Karton',
+          trueLabel: 'cat',
+          hint: 'Störbild: Karton dominiert, Ohren sind verdeckt (täuscht Auto/Kasten!).',
+          demoFeatures: [0, 1, 0, 3, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#f5f3ef"/>
+            <rect y="196" width="240" height="44" fill="#ddd6ca"/>
+            <!-- Flacher Katzenkopf knapp im Karton (Ohren hinter Lasche verdeckt!) -->
+            <path d="M88 100 C88 76 152 76 152 100 Z" fill="#475569" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="106" cy="91" r="4.5" fill="#facc15"/>
+            <circle cx="134" cy="91" r="4.5" fill="#facc15"/>
+            <circle cx="106" cy="91" r="2" fill="#0f172a"/>
+            <circle cx="134" cy="91" r="2" fill="#0f172a"/>
+            <polygon points="116,97 124,97 120,101" fill="#f472b6"/>
+            <!-- Große aufgeklappte Kartonlasche, verdeckt Seiten/Ohrenansatz -->
+            <polygon points="44,96 72,62 114,62 110,96" fill="#c29563" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
+            <polygon points="196,96 168,62 126,62 130,96" fill="#c29563" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/>
+            <!-- Dominanter großer rechteckiger Pappkarton -->
+            <rect x="34" y="96" width="172" height="106" rx="4" fill="#d4a373" stroke="#6b4423" stroke-width="3.5"/>
+            <line x1="34" y1="126" x2="206" y2="126" stroke="#a67c52" stroke-width="3"/>
+            <rect x="106" y="96" width="28" height="46" fill="#e6ccb2" opacity="0.65" stroke="#8a5a36" stroke-width="1.5"/>
+            <!-- Kleines Paket-Symbol -->
+            <path d="M52 174 L68 174 M52 182 L76 182" stroke="#6b4423" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        cat_comic_tricky: {
+          key: 'cat_comic_tricky',
+          set: 'tricky',
+          title: 'Comic-Katze / Schattenriss',
+          trueLabel: 'cat',
+          hint: 'Nur Umriss ohne Textur – testet, ob Kanten allein ausreichen.',
+          demoFeatures: [3, 2, 2, 0, 0],
+          svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
+            <rect width="240" height="240" fill="#ffffff"/>
+            <line x1="28" y1="202" x2="212" y2="202" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <!-- Schattenriss -->
+            <path d="
+              M148 198
+              L148 158
+              C150 132 138 112 126 102
+              C140 94 146 76 142 60
+              L150 28
+              L126 48
+              C116 44 102 44 92 48
+              L68 28
+              L76 60
+              C72 78 80 96 96 104
+              C82 118 76 144 82 198
+              L98 198
+              L100 156
+              L114 156
+              L116 198
+              L132 198
+              L132 172
+              C166 176 196 154 198 122
+              C198 106 184 96 174 106
+              C182 110 186 118 184 128
+              C180 148 164 162 146 160
+              Z"
+              fill="#0f172a" stroke="#0f172a" stroke-width="2" stroke-linejoin="round"/>
+          </svg>`
+        }
+      };
+
+      /* =====================================================================
+       * HILFSFUNKTIONEN (DOM, Mathe, Storage, URL-Validierung)
+       * =================================================================== */
+      function el(tag, attrs, children) {
+        const node = document.createElement(tag);
+        if (attrs) {
+          for (const [k, v] of Object.entries(attrs)) {
+            if (v === null || v === undefined || v === false) continue;
+            if (k === 'className') node.className = v;
+            else if (k === 'text') node.textContent = String(v);
+            else if (k === 'dataset') {
+              for (const [dk, dv] of Object.entries(v)) {
+                node.dataset[dk] = String(dv);
+              }
+            } else if (k.startsWith('on') && typeof v === 'function') {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else if (v === true) {
+              node.setAttribute(k, '');
+            } else {
+              node.setAttribute(k, String(v));
+            }
+          }
+        }
+        if (children !== undefined && children !== null) {
+          const list = Array.isArray(children) ? children : [children];
+          for (const child of list) {
+            if (child === null || child === undefined || child === false) continue;
+            node.appendChild(
+              typeof child === 'string' || typeof child === 'number'
+                ? document.createTextNode(String(child))
+                : child
+            );
+          }
+        }
+        return node;
+      }
+
+      function createSvgImageBox(imageKey, className) {
+        const meta = IMAGE_POOL[imageKey];
+        const wrap = el('div', { className: className || 'svg-box' });
+        if (meta && meta.svg) {
+          // Ausschließlich fest eingebettete, statische Inline-SVG-Konstanten
+          wrap.innerHTML = meta.svg;
+        } else {
+          wrap.appendChild(el('span', { className: 'muted', text: 'Kein Bild' }));
+        }
+        return wrap;
+      }
+
+      function createSketchImg(dataUrl, altText) {
+        const img = document.createElement('img');
+        img.alt = altText || 'Kanten-Skizze aus Schicht 1';
+        img.referrerPolicy = 'no-referrer';
+        if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,')) {
+          img.src = dataUrl;
+        }
+        return img;
+      }
+
+      function formatSigned(n) {
+        const num = Number(n);
+        if (Number.isNaN(num)) return '0';
+        const s = num % 1 === 0 ? String(num) : num.toFixed(1).replace('.', ',');
+        return num > 0 ? `+${s}` : s;
+      }
+
+      function computeLayer3Math(features, weights) {
+        const scores = {};
+        const contribs = {};
+        for (const cls of CLASSES) {
+          let sum = 0;
+          const c = [];
+          for (let i = 0; i < 5; i++) {
+            const prod = Number(features[i]) * Number(weights[cls.key][i]);
+            c.push(Math.round(prod * 100) / 100);
+            sum += prod;
+          }
+          scores[cls.key] = Math.round(sum * 100) / 100;
+          contribs[cls.key] = c;
+        }
+
+        // Numerisch stabile Softmax-Berechnung
+        const vals = CLASSES.map((c) => scores[c.key]);
+        const maxVal = Math.max(...vals);
+        const exps = vals.map((v) => Math.exp(v - maxVal));
+        const expSum = exps.reduce((a, b) => a + b, 0) || 1;
+        const probs = {};
+        CLASSES.forEach((c, idx) => {
+          probs[c.key] = (exps[idx] / expSum) * 100;
+        });
+
+        let winner = 'cat';
+        if (scores.dog > scores[winner]) winner = 'dog';
+        if (scores.car > scores[winner]) winner = 'car';
+
+        return { scores, contribs, probs, winner };
+      }
+
+      function normalizeCode(raw) {
+        return String(raw || '')
+          .toUpperCase()
+          .replace(/[^A-Z0-9_-]/g, '')
+          .slice(0, 16);
+      }
+
+      function randomId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'id-' + Math.random().toString(36).slice(2) + '-' + Date.now().toString(36);
+      }
+
+      function saveStudentSession(sess) {
+        const json = JSON.stringify(sess);
+        try { sessionStorage.setItem(STUDENT_SESSION_KEY, json); } catch (_) {}
+        try { localStorage.setItem(STUDENT_SESSION_KEY, json); } catch (_) {}
+      }
+
+      function loadStudentSession() {
+        try {
+          const s = sessionStorage.getItem(STUDENT_SESSION_KEY) || localStorage.getItem(STUDENT_SESSION_KEY);
+          return s ? JSON.parse(s) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearStudentSession() {
+        try { sessionStorage.removeItem(STUDENT_SESSION_KEY); } catch (_) {}
+        try { localStorage.removeItem(STUDENT_SESSION_KEY); } catch (_) {}
+      }
+
+      function saveTeacherSession(sess) {
+        try { sessionStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify(sess)); } catch (_) {}
+      }
+
+      function loadTeacherSession() {
+        try {
+          const s = sessionStorage.getItem(TEACHER_SESSION_KEY);
+          return s ? JSON.parse(s) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      function clearTeacherSession() {
+        try { sessionStorage.removeItem(TEACHER_SESSION_KEY); } catch (_) {}
+      }
+
+      function showToast(msg) {
+        const root = document.getElementById('toast-root');
+        root.textContent = '';
+        const box = el('div', { className: 'toast', text: msg });
+        root.appendChild(box);
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          root.textContent = '';
+        }, 2800);
+      }
+
+      /* =====================================================================
+       * PROZEDURALE SKIZZEN FÜR VIRTUELLE DEMO-MITSCHÜLER (Lina & Ben)
+       * =================================================================== */
+      function generateDemoSketch(imageKey) {
+        const c = document.createElement('canvas');
+        c.width = 240;
+        c.height = 240;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 240, 240);
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (imageKey === 'cat_std' || imageKey === 'cat_front' || imageKey === 'cat_comic_tricky') {
+          ctx.beginPath();
+          ctx.arc(120, 88, 36, 0, Math.PI * 2);
+          ctx.stroke();
+          // Spitze Ohren
+          ctx.beginPath();
+          ctx.moveTo(86, 70); ctx.lineTo(74, 24); ctx.lineTo(108, 54);
+          ctx.moveTo(154, 70); ctx.lineTo(166, 24); ctx.lineTo(132, 54);
+          ctx.stroke();
+          // Körper & Beine
+          ctx.beginPath();
+          ctx.ellipse(120, 156, 38, 38, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(98, 166); ctx.lineTo(98, 206);
+          ctx.moveTo(142, 166); ctx.lineTo(142, 206);
+          ctx.stroke();
+        } else if (imageKey === 'dog_std') {
+          ctx.beginPath();
+          ctx.arc(78, 88, 30, 0, Math.PI * 2);
+          ctx.stroke();
+          // Schlappohren
+          ctx.beginPath();
+          ctx.moveTo(98, 72); ctx.quadraticCurveTo(118, 110, 96, 134);
+          ctx.stroke();
+          // Körper + 4 Beine
+          ctx.strokeRect(86, 112, 92, 46);
+          ctx.beginPath();
+          ctx.moveTo(94, 158); ctx.lineTo(94, 204);
+          ctx.moveTo(118, 158); ctx.lineTo(118, 204);
+          ctx.moveTo(150, 158); ctx.lineTo(150, 204);
+          ctx.moveTo(170, 158); ctx.lineTo(170, 204);
+          ctx.stroke();
+        } else if (imageKey === 'husky_tricky') {
+          ctx.beginPath();
+          ctx.arc(78, 86, 28, 0, Math.PI * 2);
+          ctx.stroke();
+          // Auffällig spitze Ohren!
+          ctx.beginPath();
+          ctx.moveTo(60, 62); ctx.lineTo(54, 16); ctx.lineTo(82, 52);
+          ctx.moveTo(84, 56); ctx.lineTo(94, 18); ctx.lineTo(106, 62);
+          ctx.stroke();
+          ctx.strokeRect(82, 110, 96, 44);
+          ctx.beginPath();
+          ctx.moveTo(92, 154); ctx.lineTo(92, 202);
+          ctx.moveTo(116, 154); ctx.lineTo(116, 202);
+          ctx.moveTo(152, 154); ctx.lineTo(152, 202);
+          ctx.moveTo(172, 154); ctx.lineTo(172, 202);
+          ctx.stroke();
+        } else if (imageKey === 'cat_box_tricky') {
+          // Großer Karton + kleiner flacher Kopf ohne Ohren
+          ctx.strokeRect(36, 98, 168, 102);
+          ctx.beginPath();
+          ctx.arc(120, 98, 26, Math.PI, 0);
+          ctx.stroke();
+        } else {
+          // Auto / Lieferwagen
+          const topY = imageKey === 'van_std' ? 68 : 114;
+          ctx.strokeRect(28, topY, 184, 162 - topY);
+          if (imageKey === 'car_std') {
+            ctx.beginPath();
+            ctx.moveTo(62, 114); ctx.lineTo(86, 78); ctx.lineTo(154, 78); ctx.lineTo(178, 114);
+            ctx.stroke();
+          }
+          ctx.beginPath();
+          ctx.arc(72, 164, 22, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(168, 164, 22, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        return c.toDataURL('image/png');
+      }
+
+      /* =====================================================================
+       * BACKEND-ABSTRACTION: SUPABASE REST/RPC vs. OFFLINE-/DEMO-MODUS
+       * =================================================================== */
+      async function supabaseRpc(fnName, params) {
+        const base = SUPABASE_URL.trim().replace(/\/+$/, '');
+        const res = await fetch(`${base}/rest/v1/rpc/${fnName}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': SUPABASE_ANON_KEY.trim(),
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`
+          },
+          body: JSON.stringify(params || {})
+        });
+        const text = await res.text();
+        let data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (_) {}
+        if (!res.ok) {
+          const msg = (data && (data.message || data.error_description || data.hint)) ||
+            `Verbindungsfehler (${res.status}).`;
+          throw new Error(msg);
+        }
+        return data;
+      }
+
+      function loadDemoDb() {
+        try {
+          const raw = localStorage.getItem(DEMO_DB_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return { rooms: {} };
+      }
+
+      function saveDemoDb(db) {
+        try { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); } catch (_) {}
+      }
+
+      function ensureDemoBots(room) {
+        const botNames = ['Lina (Demo)', 'Ben (Demo)'];
+        for (const name of botNames) {
+          if (!room.participants.some((p) => p.isBot && p.nickname === name)) {
+            room.participants.push({
+              id: 'bot-' + name.toLowerCase().replace(/[^a-z]/g, ''),
+              nickname: name,
+              session_token: 'bot-token',
+              isBot: true,
+              last_seen_at: Date.now()
+            });
+          }
+        }
+      }
+
+      function shuffleCopy(arr) {
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = out[i];
+          out[i] = out[j];
+          out[j] = tmp;
+        }
+        return out;
+      }
+
+      function demoAssignLayer2(room) {
+        const submitted = room.pipelines.filter(
+          (pl) => pl.round_number === room.round_number && pl.layer1_submitted_at
+        );
+        if (submitted.length === 0) return 0;
+        const shuffled = shuffleCopy(submitted);
+        const owners = shuffled.map((p) => p.layer1_participant_id);
+        shuffled.forEach((pl, i) => {
+          pl.layer2_participant_id = owners.length === 1 ? owners[0] : owners[(i + 1) % owners.length];
+        });
+        return shuffled.length;
+      }
+
+      function demoAssignLayer3(room) {
+        const submitted = room.pipelines.filter(
+          (pl) => pl.round_number === room.round_number && pl.layer2_submitted_at
+        );
+        if (submitted.length === 0) return 0;
+        const shuffled = shuffleCopy(submitted);
+        const n = shuffled.length;
+        const pool = shuffled.map((p) => p.layer2_participant_id || p.layer1_participant_id);
+        let targets = null;
+
+        if (n >= 3) {
+          for (let attempt = 0; attempt < 80; attempt++) {
+            const cand = shuffleCopy(pool);
+            if (cand.every((id, i) => id !== shuffled[i].layer1_participant_id && id !== shuffled[i].layer2_participant_id)) {
+              targets = cand;
+              break;
+            }
+          }
+          if (!targets) {
+            for (let off = 1; off < n; off++) {
+              const cand = pool.map((_, i) => pool[(i + off) % n]);
+              if (cand.every((id, i) => id !== shuffled[i].layer1_participant_id && id !== shuffled[i].layer2_participant_id)) {
+                targets = cand;
+                break;
+              }
+            }
+          }
+        }
+        if (!targets) {
+          targets = pool.map((_, i) => pool[(i + 1) % n]);
+        }
+        shuffled.forEach((pl, i) => {
+          pl.layer3_participant_id = targets[i];
+        });
+        return n;
+      }
+
+      function demoBotStep(room, force) {
+        const now = Date.now();
+        const bots = new Set(room.participants.filter((p) => p.isBot).map((p) => p.id));
+        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
+        let changed = false;
+
+        if (room.phase === 'layer1') {
+          for (const pl of roundPipes) {
+            if (bots.has(pl.layer1_participant_id) && !pl.layer1_submitted_at) {
+              if (force || now - room.phase_started_at > 1800) {
+                pl.layer1_sketch = generateDemoSketch(pl.image_key);
+                pl.layer1_mode = 'canvas';
+                pl.layer1_submitted_at = now;
+                changed = true;
+              }
+            }
+          }
+          if (room.auto_advance && roundPipes.length > 0 && roundPipes.every((pl) => pl.layer1_submitted_at)) {
+            demoAssignLayer2(room);
+            room.phase = 'layer2';
+            room.phase_started_at = now;
+            changed = true;
+          }
+        } else if (room.phase === 'layer2') {
+          for (const pl of roundPipes) {
+            if (bots.has(pl.layer2_participant_id) && !pl.layer2_submitted_at) {
+              if (force || now - room.phase_started_at > 1800) {
+                const img = IMAGE_POOL[pl.image_key];
+                pl.layer2_features = img ? img.demoFeatures.slice() : [1, 1, 1, 1, 0];
+                pl.layer2_submitted_at = now;
+                changed = true;
+              }
+            }
+          }
+          const assigned = roundPipes.filter((pl) => pl.layer2_participant_id);
+          if (room.auto_advance && assigned.length > 0 && assigned.every((pl) => pl.layer2_submitted_at)) {
+            demoAssignLayer3(room);
+            room.phase = 'layer3';
+            room.phase_started_at = now;
+            changed = true;
+          }
+        } else if (room.phase === 'layer3') {
+          for (const pl of roundPipes) {
+            if (bots.has(pl.layer3_participant_id) && !pl.layer3_submitted_at) {
+              if (force || now - room.phase_started_at > 1800) {
+                const weights = cloneWeights(DEFAULT_WEIGHTS);
+                const calc = computeLayer3Math(pl.layer2_features, weights);
+                pl.layer3_weights = weights;
+                pl.layer3_scores = calc.scores;
+                pl.layer3_prediction = calc.winner;
+                pl.layer3_submitted_at = now;
+                changed = true;
+              }
+            }
+          }
+          const assigned = roundPipes.filter((pl) => pl.layer3_participant_id);
+          if (room.auto_advance && assigned.length > 0 && assigned.every((pl) => pl.layer3_submitted_at)) {
+            room.phase = 'reveal';
+            room.phase_started_at = now;
+            changed = true;
+          }
+        }
+        return changed;
+      }
+
+      function demoBuildTeacherDashboard(room) {
+        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
+        const nameMap = Object.fromEntries(room.participants.map((p) => [p.id, p.nickname]));
+        const participants = room.participants.map((p) => ({
+          id: p.id,
+          nickname: p.nickname,
+          online: true,
+          isBot: Boolean(p.isBot),
+          l1_assigned: roundPipes.some((pl) => pl.layer1_participant_id === p.id),
+          l1_done: roundPipes.some((pl) => pl.layer1_participant_id === p.id && pl.layer1_submitted_at),
+          l2_assigned: roundPipes.some((pl) => pl.layer2_participant_id === p.id),
+          l2_done: roundPipes.some((pl) => pl.layer2_participant_id === p.id && pl.layer2_submitted_at),
+          l3_assigned: roundPipes.some((pl) => pl.layer3_participant_id === p.id),
+          l3_done: roundPipes.some((pl) => pl.layer3_participant_id === p.id && pl.layer3_submitted_at)
+        }));
+
+        const chains = room.phase === 'reveal'
+          ? roundPipes
+              .map((pl) => ({
+                id: pl.id,
+                image_key: pl.image_key,
+                true_label: pl.true_label,
+                l1_nickname: nameMap[pl.layer1_participant_id] || '?',
+                layer1_sketch: pl.layer1_sketch,
+                layer1_mode: pl.layer1_mode,
+                l2_nickname: nameMap[pl.layer2_participant_id] || '?',
+                layer2_features: pl.layer2_features,
+                l3_nickname: nameMap[pl.layer3_participant_id] || '?',
+                layer3_weights: pl.layer3_weights,
+                layer3_scores: pl.layer3_scores,
+                layer3_prediction: pl.layer3_prediction,
+                correct: Boolean(pl.layer3_prediction && pl.layer3_prediction === pl.true_label)
+              }))
+              .sort((a, b) => Number(a.correct) - Number(b.correct))
+          : [];
+
+        return {
+          room: {
+            code: room.code,
+            phase: room.phase,
+            round_number: room.round_number,
+            image_set: room.image_set,
+            mode: room.mode,
+            auto_advance: room.auto_advance
+          },
+          participants,
+          progress: {
+            l1_total: roundPipes.length,
+            l1_done: roundPipes.filter((pl) => pl.layer1_submitted_at).length,
+            l2_total: roundPipes.filter((pl) => pl.layer2_participant_id).length,
+            l2_done: roundPipes.filter((pl) => pl.layer2_submitted_at).length,
+            l3_total: roundPipes.filter((pl) => pl.layer3_participant_id).length,
+            l3_done: roundPipes.filter((pl) => pl.layer3_submitted_at).length,
+            evaluated: chains.filter((c) => c.layer3_prediction).length,
+            correct: chains.filter((c) => c.correct).length
+          },
+          chains
+        };
+      }
+
+      function demoBuildStudentState(room, part) {
+        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
+        let task = null;
+        let phaseTotal = 0;
+        let phaseDone = 0;
+        let reveal = null;
+
+        if (room.phase === 'layer1') {
+          phaseTotal = roundPipes.length;
+          phaseDone = roundPipes.filter((pl) => pl.layer1_submitted_at).length;
+          const pl = roundPipes.find((p) => p.layer1_participant_id === part.id);
+          if (pl) {
+            task = {
+              pipeline_id: pl.id,
+              image_key: pl.image_key,
+              submitted: Boolean(pl.layer1_submitted_at),
+              layer1_mode: pl.layer1_mode
+            };
+          }
+        } else if (room.phase === 'layer2') {
+          const assigned = roundPipes.filter((pl) => pl.layer2_participant_id);
+          phaseTotal = assigned.length;
+          phaseDone = assigned.filter((pl) => pl.layer2_submitted_at).length;
+          const pl = roundPipes.find((p) => p.layer2_participant_id === part.id);
+          if (pl) {
+            task = {
+              pipeline_id: pl.id,
+              layer1_sketch: pl.layer1_sketch,
+              layer1_mode: pl.layer1_mode,
+              submitted: Boolean(pl.layer2_submitted_at),
+              submitted_features: pl.layer2_features
+            };
+          }
+        } else if (room.phase === 'layer3') {
+          const assigned = roundPipes.filter((pl) => pl.layer3_participant_id);
+          phaseTotal = assigned.length;
+          phaseDone = assigned.filter((pl) => pl.layer3_submitted_at).length;
+          const pl = roundPipes.find((p) => p.layer3_participant_id === part.id);
+          if (pl) {
+            task = {
+              pipeline_id: pl.id,
+              layer2_features: pl.layer2_features,
+              submitted: Boolean(pl.layer3_submitted_at),
+              submitted_prediction: pl.layer3_prediction,
+              submitted_weights: pl.layer3_weights,
+              submitted_scores: pl.layer3_scores
+            };
+          }
+        } else if (room.phase === 'reveal') {
+          const pack = (pl) => pl ? {
+            id: pl.id,
+            image_key: pl.image_key,
+            true_label: pl.true_label,
+            layer1_sketch: pl.layer1_sketch,
+            layer1_mode: pl.layer1_mode,
+            layer2_features: pl.layer2_features,
+            layer3_weights: pl.layer3_weights,
+            layer3_scores: pl.layer3_scores,
+            layer3_prediction: pl.layer3_prediction,
+            correct: Boolean(pl.layer3_prediction && pl.layer3_prediction === pl.true_label)
+          } : null;
+          reveal = {
+            evaluated_chain: pack(roundPipes.find((p) => p.layer3_participant_id === part.id)),
+            started_chain: pack(roundPipes.find((p) => p.layer1_participant_id === part.id))
+          };
+        }
+
+        return {
+          room: {
+            code: room.code,
+            phase: room.phase,
+            round_number: room.round_number,
+            image_set: room.image_set,
+            mode: room.mode,
+            auto_advance: room.auto_advance
+          },
+          participant: {
+            id: part.id,
+            nickname: part.nickname
+          },
+          counts: {
+            participants: room.participants.length,
+            phase_total: phaseTotal,
+            phase_done: phaseDone
+          },
+          task,
+          reveal
+        };
+      }
+
+      async function demoRpc(fnName, params) {
+        const db = loadDemoDb();
+        const code = normalizeCode(params.p_code);
+
+        if (fnName === 'create_room') {
+          if (code.length < 3) throw new Error('Der Raumcode muss mindestens 3 Zeichen haben.');
+          if (!params.p_pin || String(params.p_pin).trim().length < 4) {
+            throw new Error('Die Lehrkraft-PIN muss mindestens 4 Zeichen haben.');
+          }
+          if (db.rooms[code]) {
+            throw new Error('Dieser Raumcode existiert lokal bereits. Bitte öffnen oder anderen Code wählen.');
+          }
+          const room = {
+            code,
+            pin: String(params.p_pin).trim(),
+            phase: 'lobby',
+            round_number: 0,
+            image_set: params.p_image_set || 'standard',
+            mode: params.p_mode || 'inference',
+            auto_advance: Boolean(params.p_auto_advance),
+            phase_started_at: Date.now(),
+            participants: [],
+            pipelines: []
+          };
+          ensureDemoBots(room);
+          db.rooms[code] = room;
+          saveDemoDb(db);
+          return { code: room.code, phase: room.phase, round_number: room.round_number, image_set: room.image_set, mode: room.mode, auto_advance: room.auto_advance };
+        }
+
+        if (fnName === 'demo_complete_bots') {
+          const room = db.rooms[code];
+          if (!room) throw new Error('Raum nicht gefunden.');
+          demoBotStep(room, true);
+          saveDemoDb(db);
+          return demoBuildTeacherDashboard(room);
+        }
+
+        if (fnName === 'join_room') {
+          let room = db.rooms[code];
+          if (!room) {
+            // Im Demo-Modus darf ein Schüler den Raum direkt mit 2 Bots anlegen
+            room = {
+              code: code || 'INFO10',
+              pin: '1234',
+              phase: 'lobby',
+              round_number: 0,
+              image_set: 'standard',
+              mode: 'inference',
+              auto_advance: false,
+              phase_started_at: Date.now(),
+              participants: [],
+              pipelines: []
+            };
+            ensureDemoBots(room);
+            db.rooms[room.code] = room;
+          }
+          ensureDemoBots(room);
+          if (params.p_existing_participant_id) {
+            const existing = room.participants.find(
+              (p) => p.id === params.p_existing_participant_id && p.session_token === params.p_existing_token
+            );
+            if (existing) {
+              saveDemoDb(db);
+              return { room_code: room.code, participant_id: existing.id, nickname: existing.nickname, session_token: existing.session_token };
+            }
+          }
+          const nick = String(params.p_nickname || '').trim().slice(0, 32);
+          if (!nick) throw new Error('Bitte einen Nickname eingeben.');
+          const part = {
+            id: randomId(),
+            nickname: nick,
+            session_token: randomId(),
+            isBot: false,
+            last_seen_at: Date.now()
+          };
+          room.participants.push(part);
+          saveDemoDb(db);
+          return { room_code: room.code, participant_id: part.id, nickname: part.nickname, session_token: part.session_token };
+        }
+
+        const room = db.rooms[code];
+        if (!room) throw new Error('Raumcode nicht gefunden.');
+
+        const requireTeacher = () => {
+          if (String(params.p_pin || '').trim() !== room.pin) {
+            throw new Error('Lehrkraft-PIN ist falsch (Demo-Standard-PIN bei Auto-Raum: 1234).');
+          }
+        };
+
+        if (fnName === 'teacher_get_dashboard') {
+          requireTeacher();
+          if (demoBotStep(room, false)) saveDemoDb(db);
+          return demoBuildTeacherDashboard(room);
+        }
+
+        if (fnName === 'teacher_update_settings') {
+          requireTeacher();
+          if (params.p_image_set) room.image_set = params.p_image_set;
+          if (params.p_mode) room.mode = params.p_mode;
+          if (typeof params.p_auto_advance === 'boolean') room.auto_advance = params.p_auto_advance;
+          saveDemoDb(db);
+          return demoBuildTeacherDashboard(room).room;
+        }
+
+        if (fnName === 'teacher_start_round') {
+          requireTeacher();
+          ensureDemoBots(room);
+          room.round_number += 1;
+          room.phase = 'layer1';
+          room.image_set = params.p_image_set || room.image_set;
+          room.mode = params.p_mode || room.mode;
+          room.auto_advance = Boolean(params.p_auto_advance);
+          room.phase_started_at = Date.now();
+          const pool = room.image_set === 'standard'
+            ? ['cat_std', 'dog_std', 'car_std', 'cat_front', 'van_std']
+            : ['husky_tricky', 'cat_box_tricky', 'cat_comic_tricky'];
+          const parts = shuffleCopy(room.participants);
+          parts.forEach((p, idx) => {
+            const imgKey = pool[idx % pool.length];
+            room.pipelines.push({
+              id: randomId(),
+              room_id: room.code,
+              round_number: room.round_number,
+              image_key: imgKey,
+              true_label: IMAGE_POOL[imgKey].trueLabel,
+              layer1_participant_id: p.id,
+              layer1_sketch: null,
+              layer1_mode: null,
+              layer1_submitted_at: null,
+              layer2_participant_id: null,
+              layer2_features: null,
+              layer2_submitted_at: null,
+              layer3_participant_id: null,
+              layer3_weights: null,
+              layer3_scores: null,
+              layer3_prediction: null,
+              layer3_submitted_at: null
+            });
+          });
+          saveDemoDb(db);
+          return demoBuildTeacherDashboard(room);
+        }
+
+        if (fnName === 'teacher_advance_phase') {
+          requireTeacher();
+          const target = params.p_target_phase;
+          if (target === 'lobby') {
+            room.phase = 'lobby';
+          } else if (target === 'layer2') {
+            demoBotStep(room, true);
+            if (demoAssignLayer2(room) === 0) throw new Error('Noch keine Skizzen aus Phase 1 vorhanden.');
+            room.phase = 'layer2';
+          } else if (target === 'layer3') {
+            demoBotStep(room, true);
+            if (demoAssignLayer3(room) === 0) throw new Error('Noch keine Merkmale aus Phase 2 vorhanden.');
+            room.phase = 'layer3';
+          } else if (target === 'reveal') {
+            demoBotStep(room, true);
+            room.phase = 'reveal';
+          }
+          room.phase_started_at = Date.now();
+          saveDemoDb(db);
+          return demoBuildTeacherDashboard(room);
+        }
+
+        if (fnName === 'teacher_remove_participant') {
+          requireTeacher();
+          room.participants = room.participants.filter((p) => p.id !== params.p_participant_id);
+          saveDemoDb(db);
+          return demoBuildTeacherDashboard(room);
+        }
+
+        const part = room.participants.find(
+          (p) => p.id === params.p_participant_id && p.session_token === params.p_session_token
+        );
+        if (!part) throw new Error('Sitzung abgelaufen. Bitte erneut beitreten.');
+
+        if (fnName === 'get_student_state') {
+          if (demoBotStep(room, false)) saveDemoDb(db);
+          return demoBuildStudentState(room, part);
+        }
+
+        if (fnName === 'submit_layer1') {
+          const pl = room.pipelines.find(
+            (p) => p.round_number === room.round_number && p.layer1_participant_id === part.id
+          );
+          if (!pl) throw new Error('Keine Aufgabe gefunden.');
+          pl.layer1_sketch = params.p_sketch;
+          pl.layer1_mode = params.p_mode;
+          pl.layer1_submitted_at = Date.now();
+          demoBotStep(room, false);
+          saveDemoDb(db);
+          return demoBuildStudentState(room, part);
+        }
+
+        if (fnName === 'submit_layer2') {
+          const pl = room.pipelines.find(
+            (p) => p.round_number === room.round_number && p.layer2_participant_id === part.id
+          );
+          if (!pl) throw new Error('Keine Aufgabe gefunden.');
+          pl.layer2_features = params.p_features.slice();
+          pl.layer2_submitted_at = Date.now();
+          demoBotStep(room, false);
+          saveDemoDb(db);
+          return demoBuildStudentState(room, part);
+        }
+
+        if (fnName === 'submit_layer3') {
+          const pl = room.pipelines.find(
+            (p) => p.round_number === room.round_number && p.layer3_participant_id === part.id
+          );
+          if (!pl) throw new Error('Keine Aufgabe gefunden.');
+          const weights = room.mode === 'training' && params.p_weights
+            ? cloneWeights(params.p_weights)
+            : cloneWeights(DEFAULT_WEIGHTS);
+          const calc = computeLayer3Math(pl.layer2_features, weights);
+          pl.layer3_weights = weights;
+          pl.layer3_scores = calc.scores;
+          pl.layer3_prediction = calc.winner;
+          pl.layer3_submitted_at = Date.now();
+          demoBotStep(room, false);
+          saveDemoDb(db);
+          return demoBuildStudentState(room, part);
+        }
+
+        throw new Error('Unbekannte Aktion: ' + fnName);
+      }
+
+      async function apiCall(fnName, params) {
+        if (IS_DEMO_MODE) return demoRpc(fnName, params);
+        return supabaseRpc(fnName, params);
+      }
+
+      /* =====================================================================
+       * ANWENDUNGSZUSTAND
+       * =================================================================== */
+      const state = {
+        view: 'landing', // 'landing' | 'student' | 'teacher'
+        landingTab: 'student', // 'student' | 'teacher'
+        error: null,
+        pollTimer: null,
+        pollingBusy: false,
+        lastRenderKey: '',
+
+        // Schüler-Zustand
+        studentSession: null,
+        studentState: null,
+        drawTool: 'pen', // 'pen' | 'eraser'
+        sketchMode: 'canvas', // 'canvas' | 'grid'
+        gridData: new Array(256).fill(0),
+        canvasSnapshot: null,
+        layer2Features: [null, null, null, null, null],
+        layer3Weights: cloneWeights(DEFAULT_WEIGHTS),
+        revealTab: 'evaluated', // 'evaluated' | 'started'
+        activePipelineId: null,
+
+        // Lehrkraft-Zustand
+        teacherSession: null,
+        teacherDashboard: null,
+        teacherSetup: {
+          imageSet: 'standard',
+          mode: 'inference',
+          autoAdvance: false
+        },
+        teacherFilter: 'all', // 'all' | 'wrong' | 'correct'
+        modalChain: null,
+
+        // Formularwerte
+        form: {
+          studentCode: 'INFO10',
+          studentNick: '',
+          teacherCode: 'INFO10',
+          teacherPin: '',
+          teacherCreate: false
+        }
+      };
+
+      /* =====================================================================
+       * POLLING & INITIALISIERUNG
+       * =================================================================== */
+      function stopPolling() {
+        if (state.pollTimer) {
+          clearInterval(state.pollTimer);
+          state.pollTimer = null;
+        }
+      }
+
+      function startPolling() {
+        stopPolling();
+        state.pollTimer = setInterval(() => {
+          if (document.hidden || state.pollingBusy) return;
+          if (state.view === 'student' && state.studentSession) {
+            refreshStudentState(true);
+          } else if (state.view === 'teacher' && state.teacherSession) {
+            refreshTeacherDashboard(true);
+          }
+        }, POLL_INTERVAL_MS);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          if (state.view === 'student' && state.studentSession) refreshStudentState(true);
+          if (state.view === 'teacher' && state.teacherSession) refreshTeacherDashboard(true);
+        }
+      });
+
+      function syncStudentTaskDraft(nextState) {
+        const phase = nextState.room.phase;
+        const pid = nextState.task ? nextState.task.pipeline_id : null;
+        const key = `${nextState.room.round_number}:${phase}:${pid}`;
+        if (state.activePipelineId !== key) {
+          state.activePipelineId = key;
+          if (phase === 'layer1') {
+            state.canvasSnapshot = null;
+            state.gridData = new Array(256).fill(0);
+            state.drawTool = 'pen';
+          } else if (phase === 'layer2') {
+            state.layer2Features = nextState.task && nextState.task.submitted_features
+              ? nextState.task.submitted_features.slice()
+              : [null, null, null, null, null];
+          } else if (phase === 'layer3') {
+            state.layer3Weights = nextState.task && nextState.task.submitted_weights
+              ? cloneWeights(nextState.task.submitted_weights)
+              : cloneWeights(DEFAULT_WEIGHTS);
+          } else if (phase === 'reveal') {
+            state.revealTab = 'evaluated';
+          }
+        }
+      }
+
+      function studentRenderSignature(s) {
+        return JSON.stringify({
+          room: s.room,
+          counts: s.counts,
+          pid: s.task ? s.task.pipeline_id : null,
+          submitted: s.task ? s.task.submitted : null,
+          reveal: Boolean(s.reveal),
+          revealTab: state.revealTab
+        });
+      }
+
+      async function refreshStudentState(silent) {
+        if (!state.studentSession || state.pollingBusy) return;
+        state.pollingBusy = true;
+        try {
+          const prevSig = state.studentState ? studentRenderSignature(state.studentState) : '';
+          const next = await apiCall('get_student_state', {
+            p_code: state.studentSession.room_code,
+            p_participant_id: state.studentSession.participant_id,
+            p_session_token: state.studentSession.session_token
+          });
+          state.studentState = next;
+          syncStudentTaskDraft(next);
+          if (!silent) state.error = null;
+          const nextSig = studentRenderSignature(next);
+          if (prevSig !== nextSig || !silent) {
+            render();
+          }
+        } catch (err) {
+          if (!silent) {
+            state.error = err.message;
+            render();
+          }
+        } finally {
+          state.pollingBusy = false;
+        }
+      }
+
+      async function refreshTeacherDashboard(silent) {
+        if (!state.teacherSession || state.pollingBusy) return;
+        state.pollingBusy = true;
+        try {
+          const prevJson = state.teacherDashboard ? JSON.stringify(state.teacherDashboard) : '';
+          const next = await apiCall('teacher_get_dashboard', {
+            p_code: state.teacherSession.code,
+            p_pin: state.teacherSession.pin
+          });
+          state.teacherDashboard = next;
+          if (!silent) {
+            state.teacherSetup.imageSet = next.room.image_set;
+            state.teacherSetup.mode = next.room.mode;
+            state.teacherSetup.autoAdvance = next.room.auto_advance;
+            state.error = null;
+          }
+          const nextJson = JSON.stringify(next);
+          if (prevJson !== nextJson || !silent) {
+            render();
+          }
+        } catch (err) {
+          if (!silent) {
+            state.error = err.message;
+            render();
+          }
+        } finally {
+          state.pollingBusy = false;
+        }
+      }
+
+      /* =====================================================================
+       * ZEICHENWERKZEUG (Layer 1: 240x240 Canvas oder 16x16 Raster)
+       * =================================================================== */
+      let activeCanvasEl = null;
+
+      function exportSketchDataUrl() {
+        const out = document.createElement('canvas');
+        out.width = 240;
+        out.height = 240;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 240, 240);
+
+        if (state.sketchMode === 'grid') {
+          const cell = 240 / 16;
+          ctx.fillStyle = '#000000';
+          let countOn = 0;
+          for (let i = 0; i < 256; i++) {
+            if (state.gridData[i]) {
+              const r = Math.floor(i / 16);
+              const c = i % 16;
+              ctx.fillRect(c * cell, r * cell, cell, cell);
+              countOn++;
+            }
+          }
+          if (countOn === 0) return { dataUrl: null, empty: true };
+          return { dataUrl: out.toDataURL('image/png'), empty: false };
+        }
+
+        if (!activeCanvasEl) return { dataUrl: null, empty: true };
+        ctx.drawImage(activeCanvasEl, 0, 0, 240, 240);
+        // Strikte Schwarz-Weiß-Binarisierung (keine Graustufen, kein Hintergrundbild)
+        const img = ctx.getImageData(0, 0, 240, 240);
+        const d = img.data;
+        let darkPixels = 0;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (lum < 150) {
+            d[i] = 0; d[i + 1] = 0; d[i + 2] = 0; d[i + 3] = 255;
+            darkPixels++;
+          } else {
+            d[i] = 255; d[i + 1] = 255; d[i + 2] = 255; d[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        if (darkPixels < 25) return { dataUrl: null, empty: true };
+        return { dataUrl: out.toDataURL('image/png'), empty: false };
+      }
+
+      function buildCanvasWidget() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 240;
+        canvas.height = 240;
+        canvas.className = 'draw-canvas';
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, 240, 240);
+
+        if (state.canvasSnapshot) {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, 240, 240);
+          };
+          img.src = state.canvasSnapshot;
+        }
+
+        let drawing = false;
+        let lastX = 0;
+        let lastY = 0;
+
+        const getPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          return {
+            x: ((e.clientX - rect.left) / rect.width) * 240,
+            y: ((e.clientY - rect.top) / rect.height) * 240
+          };
+        };
+
+        const strokeSegment = (x1, y1, x2, y2) => {
+          ctx.strokeStyle = state.drawTool === 'eraser' ? '#ffffff' : '#000000';
+          ctx.lineWidth = state.drawTool === 'eraser' ? 22 : 10;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        };
+
+        canvas.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          canvas.setPointerCapture(e.pointerId);
+          const p = getPos(e);
+          drawing = true;
+          lastX = p.x;
+          lastY = p.y;
+          strokeSegment(p.x, p.y, p.x + 0.1, p.y + 0.1);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!drawing) return;
+          e.preventDefault();
+          const p = getPos(e);
+          strokeSegment(lastX, lastY, p.x, p.y);
+          lastX = p.x;
+          lastY = p.y;
+        });
+
+        const endDraw = () => {
+          if (!drawing) return;
+          drawing = false;
+          try { state.canvasSnapshot = canvas.toDataURL('image/png'); } catch (_) {}
+        };
+        canvas.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('pointercancel', endDraw);
+        canvas.addEventListener('pointerleave', endDraw);
+
+        activeCanvasEl = canvas;
+        return canvas;
+      }
+
+      function buildPixelGridWidget() {
+        const grid = el('div', { className: 'pixel-grid', role: 'grid', 'aria-label': '16 mal 16 Pixel-Raster' });
+        let painting = false;
+        let paintValue = 1;
+        const cells = [];
+
+        const applyCell = (idx, val) => {
+          state.gridData[idx] = val;
+          cells[idx].classList.toggle('on', Boolean(val));
+        };
+
+        for (let i = 0; i < 256; i++) {
+          const cell = el('div', {
+            className: 'pixel-cell' + (state.gridData[i] ? ' on' : ''),
+            dataset: { idx: i }
+          });
+          cell.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            painting = true;
+            paintValue = state.gridData[i] ? 0 : 1;
+            applyCell(i, paintValue);
+          });
+          cell.addEventListener('pointerenter', () => {
+            if (!painting) return;
+            applyCell(i, paintValue);
+          });
+          cells.push(cell);
+          grid.appendChild(cell);
+        }
+
+        const stop = () => { painting = false; };
+        grid.addEventListener('pointerup', stop);
+        grid.addEventListener('pointercancel', stop);
+        grid.addEventListener('pointerleave', stop);
+        grid.addEventListener('pointermove', (e) => {
+          if (!painting) return;
+          const target = document.elementFromPoint(e.clientX, e.clientY);
+          if (target && target.dataset && target.dataset.idx !== undefined && grid.contains(target)) {
+            const idx = Number(target.dataset.idx);
+            if (!Number.isNaN(idx)) applyCell(idx, paintValue);
+          }
+        });
+
+        activeCanvasEl = null;
+        return grid;
+      }
+
+      /* =====================================================================
+       * AKTIONEN
+       * =================================================================== */
+      async function handleStudentJoin(e) {
+        e.preventDefault();
+        state.error = null;
+        const code = normalizeCode(state.form.studentCode);
+        const nick = state.form.studentNick.trim();
+        if (code.length < 3) {
+          state.error = 'Bitte einen gültigen Raumcode eingeben (mind. 3 Zeichen).';
+          render();
+          return;
+        }
+        if (!nick) {
+          state.error = 'Bitte einen Nickname eingeben.';
+          render();
+          return;
+        }
+        try {
+          const prev = loadStudentSession();
+          const res = await apiCall('join_room', {
+            p_code: code,
+            p_nickname: nick,
+            p_existing_participant_id: prev && prev.room_code === code ? prev.participant_id : null,
+            p_existing_token: prev && prev.room_code === code ? prev.session_token : null
+          });
+          state.studentSession = res;
+          saveStudentSession(res);
+          state.view = 'student';
+          await refreshStudentState(false);
+          startPolling();
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      async function handleTeacherEnter(e) {
+        e.preventDefault();
+        state.error = null;
+        const code = normalizeCode(state.form.teacherCode);
+        const pin = state.form.teacherPin.trim();
+        if (code.length < 3) {
+          state.error = 'Der Raumcode muss 3 bis 16 Zeichen lang sein.';
+          render();
+          return;
+        }
+        if (pin.length < 4) {
+          state.error = 'Die Lehrkraft-PIN muss mindestens 4 Zeichen haben.';
+          render();
+          return;
+        }
+        try {
+          if (state.form.teacherCreate) {
+            await apiCall('create_room', {
+              p_code: code,
+              p_pin: pin,
+              p_image_set: state.teacherSetup.imageSet,
+              p_mode: state.teacherSetup.mode,
+              p_auto_advance: state.teacherSetup.autoAdvance
+            });
+          }
+          state.teacherSession = { code, pin };
+          saveTeacherSession(state.teacherSession);
+          state.view = 'teacher';
+          await refreshTeacherDashboard(false);
+          startPolling();
+        } catch (err) {
+          state.teacherSession = null;
+          clearTeacherSession();
+          state.error = err.message;
+          render();
+        }
+      }
+
+      function leaveToHome() {
+        stopPolling();
+        state.error = null;
+        state.modalChain = null;
+        if (state.view === 'student') {
+          state.view = 'landing';
+          state.landingTab = 'student';
+        } else if (state.view === 'teacher') {
+          state.view = 'landing';
+          state.landingTab = 'teacher';
+        } else {
+          state.view = 'landing';
+        }
+        render();
+      }
+
+      function logoutCurrentRole() {
+        stopPolling();
+        state.error = null;
+        state.modalChain = null;
+        if (state.view === 'student') {
+          clearStudentSession();
+          state.studentSession = null;
+          state.studentState = null;
+          state.activePipelineId = null;
+        } else if (state.view === 'teacher') {
+          clearTeacherSession();
+          state.teacherSession = null;
+          state.teacherDashboard = null;
+        }
+        state.view = 'landing';
+        render();
+      }
+
+      async function handleSubmitLayer1() {
+        const { dataUrl, empty } = exportSketchDataUrl();
+        if (empty || !dataUrl) {
+          state.error = 'Bitte zeichne zuerst die wichtigsten groben Kanten ab.';
+          render();
+          return;
+        }
+        state.error = null;
+        try {
+          const next = await apiCall('submit_layer1', {
+            p_code: state.studentSession.room_code,
+            p_participant_id: state.studentSession.participant_id,
+            p_session_token: state.studentSession.session_token,
+            p_sketch: dataUrl,
+            p_mode: state.sketchMode
+          });
+          state.studentState = next;
+          syncStudentTaskDraft(next);
+          showToast('Kanten-Skizze abgeschickt!');
+          render();
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      async function handleSubmitLayer2() {
+        if (state.layer2Features.some((v) => v === null || v === undefined)) {
+          state.error = 'Bitte bewerte alle 5 Merkmale auf der Skala von 0 bis 3.';
+          render();
+          return;
+        }
+        state.error = null;
+        try {
+          const next = await apiCall('submit_layer2', {
+            p_code: state.studentSession.room_code,
+            p_participant_id: state.studentSession.participant_id,
+            p_session_token: state.studentSession.session_token,
+            p_features: state.layer2Features
+          });
+          state.studentState = next;
+          syncStudentTaskDraft(next);
+          showToast('5 Zahlenwerte an Schicht 3 übermittelt!');
+          render();
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      async function handleSubmitLayer3() {
+        state.error = null;
+        try {
+          const isTraining = state.studentState.room.mode === 'training';
+          const next = await apiCall('submit_layer3', {
+            p_code: state.studentSession.room_code,
+            p_participant_id: state.studentSession.participant_id,
+            p_session_token: state.studentSession.session_token,
+            p_weights: isTraining ? state.layer3Weights : null
+          });
+          state.studentState = next;
+          syncStudentTaskDraft(next);
+          showToast('Entscheidung abgeschickt!');
+          render();
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      async function teacherAction(fnName, extra) {
+        if (!state.teacherSession) return;
+        state.error = null;
+        try {
+          const res = await apiCall(fnName, {
+            p_code: state.teacherSession.code,
+            p_pin: state.teacherSession.pin,
+            ...(extra || {})
+          });
+          if (res && res.room && res.participants) {
+            state.teacherDashboard = res;
+          } else {
+            await refreshTeacherDashboard(false);
+            return;
+          }
+          render();
+        } catch (err) {
+          state.error = err.message;
+          render();
+        }
+      }
+
+      /* =====================================================================
+       * UI-KOMPONENTEN
+       * =================================================================== */
+      function renderPhaseStrip(currentPhase) {
+        const steps = [
+          { id: 'lobby', label: 'Lobby' },
+          { id: 'layer1', label: 'Phase 1 · Kanten' },
+          { id: 'layer2', label: 'Phase 2 · Merkmale' },
+          { id: 'layer3', label: 'Phase 3 · Gewichte' },
+          { id: 'reveal', label: 'Auflösung' }
+        ];
+        const curIdx = steps.findIndex((s) => s.id === currentPhase);
+        const strip = el('nav', { className: 'phase-strip', 'aria-label': 'Phasen-Fortschritt' });
+        steps.forEach((s, idx) => {
+          if (idx > 0) strip.appendChild(el('span', { className: 'phase-sep', text: '→', 'aria-hidden': 'true' }));
+          const cls = idx < curIdx ? 'phase-step done' : idx === curIdx ? 'phase-step current' : 'phase-step';
+          strip.appendChild(el('span', { className: cls, text: s.label }));
+        });
+        return strip;
+      }
+
+      function renderDemoBanner() {
+        if (!IS_DEMO_MODE) return null;
+        return el('div', { className: 'notice-bar' }, [
+          el('span', {}, [
+            el('strong', { text: 'Demo-Modus (lokal im Browser): ' }),
+            'Supabase-Keys in index.html sind noch leer. 2 virtuelle Mitschüler (Lina & Ben) werden simuliert.'
+          ]),
+          el('span', { className: 'muted', text: 'Ohne Server-Kontakt' })
+        ]);
+      }
+
+      function renderErrorBanner() {
+        if (!state.error) return null;
+        return el('div', { className: 'error-banner', role: 'alert' }, [
+          el('span', { text: state.error }),
+          el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            text: 'Schließen',
+            onClick: () => { state.error = null; render(); }
+          })
+        ]);
+      }
+
+      function renderTopbar() {
+        const nav = document.getElementById('topbar-nav');
+        const actions = document.getElementById('topbar-actions');
+        nav.textContent = '';
+        actions.textContent = '';
+
+        if (state.view === 'landing') {
+          nav.appendChild(el('button', {
+            type: 'button',
+            className: 'nav-link' + (state.landingTab === 'student' ? ' active' : ''),
+            text: 'Schüler:in',
+            onClick: () => { state.landingTab = 'student'; state.error = null; render(); }
+          }));
+          nav.appendChild(el('button', {
+            type: 'button',
+            className: 'nav-link' + (state.landingTab === 'teacher' ? ' active' : ''),
+            text: 'Lehrkraft-Ansicht',
+            onClick: () => { state.landingTab = 'teacher'; state.error = null; render(); }
+          }));
+          if (state.studentSession) {
+            actions.appendChild(el('button', {
+              type: 'button',
+              className: 'btn btn-sm btn-primary',
+              text: 'Zurück zum Raum',
+              onClick: () => { state.view = 'student'; refreshStudentState(false); startPolling(); }
+            }));
+          } else if (state.teacherSession) {
+            actions.appendChild(el('button', {
+              type: 'button',
+              className: 'btn btn-sm btn-primary',
+              text: 'Zum Dashboard',
+              onClick: () => { state.view = 'teacher'; refreshTeacherDashboard(false); startPolling(); }
+            }));
+          }
+          return;
+        }
+
+        if (state.view === 'student' && state.studentSession) {
+          const roomCode = state.studentSession.room_code;
+          const nick = state.studentSession.nickname;
+          nav.appendChild(el('span', {
+            className: 'topbar-meta',
+            text: `Raum ${roomCode} · ${nick}`
+          }));
+          actions.appendChild(el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            text: 'Abmelden',
+            onClick: logoutCurrentRole
+          }));
+          return;
+        }
+
+        if (state.view === 'teacher' && state.teacherSession) {
+          nav.appendChild(el('span', {
+            className: 'topbar-meta',
+            text: `Lehrkraft · Raum ${state.teacherSession.code}`
+          }));
+          if (IS_DEMO_MODE) {
+            actions.appendChild(el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: 'Als Schüler testen',
+              onClick: () => {
+                if (state.studentSession) {
+                  state.view = 'student';
+                  refreshStudentState(false);
+                  startPolling();
+                } else {
+                  state.form.studentCode = state.teacherSession.code;
+                  state.view = 'landing';
+                  state.landingTab = 'student';
+                  render();
+                }
+              }
+            }));
+          }
+          actions.appendChild(el('button', {
+            type: 'button',
+            className: 'btn btn-sm',
+            text: 'Raum schließen',
+            onClick: logoutCurrentRole
+          }));
+        }
+      }
+
+      /* ---------------- LANDING ---------------- */
+      function renderLanding() {
+        const root = el('div', { className: 'landing-grid' });
+
+        // Linke Erklärspalte
+        const intro = el('section', { className: 'card' }, [
+          el('div', { className: 'eyebrow', text: 'Informatik Klasse 10 · Interaktives Klassenexperiment' }),
+          el('h1', { text: 'Wir sind das Tiefe Neuronale Netz' }),
+          el('p', {
+            className: 'lead',
+            text: 'Jede Person in der Klasse durchläuft alle drei Schichten nacheinander. Durch strikte Informationsbarrieren und zufällige Weiterleitung entsteht im Klassenraum ein echtes mehrschichtiges Netz.'
+          }),
+          el('div', { className: 'pipeline-preview' }, [
+            el('div', { className: 'stage-item' }, [
+              el('strong', { text: 'Schicht 1 · Kanten' }),
+              el('span', { text: 'Du zeichnest nur grobe Schwarz-Weiß-Umrisse eines Bildes ab.' })
+            ]),
+            el('div', { className: 'stage-item' }, [
+              el('strong', { text: 'Schicht 2 · Merkmale' }),
+              el('span', { text: 'Du siehst nur eine fremde Skizze und bewertest 5 Merkmale (0–3).' })
+            ]),
+            el('div', { className: 'stage-item' }, [
+              el('strong', { text: 'Schicht 3 · Gewichte' }),
+              el('span', { text: 'Du entscheidest allein anhand von 5 Zahlen und einer Gewichtstabelle.' })
+            ])
+          ]),
+          IS_DEMO_MODE
+            ? el('div', { style: 'margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--ink-secondary);' }, [
+                'Tipp zum schnellen Testen: Öffne links ',
+                el('strong', { text: 'Lehrkraft-Ansicht → Raum anlegen' }),
+                ' (z. B. Code ',
+                el('span', { className: 'mono', text: 'INFO10' }),
+                ', PIN ',
+                el('span', { className: 'mono', text: '1234' }),
+                ') oder tritt rechts direkt als Schüler:in bei.'
+              ])
+            : null
+        ]);
+
+        // Rechte Login-/Startkarte
+        const panel = el('section', { className: 'card' });
+        const seg = el('div', { className: 'segmented', role: 'tablist' }, [
+          el('button', {
+            type: 'button',
+            className: state.landingTab === 'student' ? 'active' : '',
+            text: 'Schüler:in',
+            onClick: () => { state.landingTab = 'student'; state.error = null; render(); }
+          }),
+          el('button', {
+            type: 'button',
+            className: state.landingTab === 'teacher' ? 'active' : '',
+            text: 'Lehrkraft',
+            onClick: () => { state.landingTab = 'teacher'; state.error = null; render(); }
+          })
+        ]);
+        panel.appendChild(seg);
+
+        if (state.landingTab === 'student') {
+          const codeInput = el('input', {
+            id: 'student-code',
+            type: 'text',
+            className: 'input input-code',
+            placeholder: 'z. B. INFO10',
+            maxlength: '16',
+            autocomplete: 'off',
+            value: state.form.studentCode,
+            onInput: (e) => { state.form.studentCode = e.target.value; }
+          });
+          const nickInput = el('input', {
+            id: 'student-nick',
+            type: 'text',
+            className: 'input',
+            placeholder: 'Dein Spitzname (ohne Klarnamen)',
+            maxlength: '32',
+            autocomplete: 'off',
+            value: state.form.studentNick,
+            onInput: (e) => { state.form.studentNick = e.target.value; }
+          });
+          const form = el('form', { className: 'form-stack', onSubmit: handleStudentJoin }, [
+            el('div', {}, [
+              el('h2', { text: 'Raum beitreten' }),
+              el('p', { className: 'muted', style: 'margin: 4px 0 0;', text: 'Deine Sitzung bleibt auch beim Neuladen auf dem iPad erhalten.' })
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { for: 'student-code', text: 'Raumcode' }),
+              codeInput
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { for: 'student-nick', text: 'Nickname' }),
+              nickInput
+            ]),
+            el('button', { type: 'submit', className: 'btn btn-primary btn-lg', text: 'Teilnehmen' })
+          ]);
+          panel.appendChild(form);
+        } else {
+          const modeSeg = el('div', { className: 'segmented', style: 'margin-top: 14px;' }, [
+            el('button', {
+              type: 'button',
+              className: !state.form.teacherCreate ? 'active' : '',
+              text: 'Bestehenden öffnen',
+              onClick: () => { state.form.teacherCreate = false; state.error = null; render(); }
+            }),
+            el('button', {
+              type: 'button',
+              className: state.form.teacherCreate ? 'active' : '',
+              text: 'Neuen Raum anlegen',
+              onClick: () => { state.form.teacherCreate = true; state.error = null; render(); }
+            })
+          ]);
+          panel.appendChild(modeSeg);
+
+          const tCode = el('input', {
+            id: 'teacher-code',
+            type: 'text',
+            className: 'input input-code',
+            placeholder: 'z. B. INFO10',
+            maxlength: '16',
+            autocomplete: 'off',
+            value: state.form.teacherCode,
+            onInput: (e) => { state.form.teacherCode = e.target.value; }
+          });
+          const tPin = el('input', {
+            id: 'teacher-pin',
+            type: 'password',
+            className: 'input',
+            placeholder: 'Mind. 4 Zeichen',
+            autocomplete: 'off',
+            value: state.form.teacherPin,
+            onInput: (e) => { state.form.teacherPin = e.target.value; }
+          });
+
+          const form = el('form', { className: 'form-stack', onSubmit: handleTeacherEnter }, [
+            el('div', {}, [
+              el('h2', { text: state.form.teacherCreate ? 'Klassenraum erstellen' : 'Lehrkraft-Dashboard öffnen' }),
+              el('p', {
+                className: 'muted',
+                style: 'margin: 4px 0 0;',
+                text: state.form.teacherCreate
+                  ? 'Lege Raumcode und PIN für deine Klasse fest.'
+                  : 'Steuere Runden, Phasen und Beamer-Auflösung.'
+              })
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { for: 'teacher-code', text: 'Raumcode' }),
+              tCode
+            ]),
+            el('div', { className: 'field' }, [
+              el('label', { for: 'teacher-pin', text: 'Lehrkraft-PIN' }),
+              tPin
+            ]),
+            el('button', {
+              type: 'submit',
+              className: 'btn btn-primary btn-lg',
+              text: state.form.teacherCreate ? 'Raum anlegen' : 'Dashboard öffnen'
+            })
+          ]);
+          panel.appendChild(form);
+        }
+
+        root.appendChild(intro);
+        root.appendChild(panel);
+        return root;
+      }
+
+      /* ---------------- SCHÜLER:IN ---------------- */
+      function renderWaitingCard(title, subtitle, done, total) {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        return el('section', { className: 'card waiting-card container-narrow' }, [
+          el('h2', { text: title }),
+          el('p', { className: 'muted', style: 'margin: 8px 0 0;', text: subtitle }),
+          total > 0
+            ? el('div', {}, [
+                el('div', { className: 'waiting-count', text: `${done} / ${total}` }),
+                el('div', { className: 'muted', text: 'bereit in der Klasse' }),
+                el('div', { className: 'progress-wrap', style: 'max-width: 380px; margin: 16px auto 0;' }, [
+                  el('div', { className: 'progress-track' }, [
+                    el('div', { className: 'progress-fill', style: `width: ${pct}%;` })
+                  ])
+                ])
+              ])
+            : null
+        ]);
+      }
+
+      function renderStudentLayer1(s) {
+        const task = s.task;
+        if (!task) {
+          return renderWaitingCard(
+            'Du bist dieser Runde noch nicht zugeteilt',
+            'Warte kurz, bis die Lehrkraft die nächste Runde startet.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+        if (task.submitted) {
+          return renderWaitingCard(
+            'Skizze abgeschickt!',
+            'Sobald die Lehrkraft weiter schaltet, erhältst du automatisch eine zufällige Skizze einer anderen Person für Schicht 2.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+
+        const modeSwitch = el('div', { className: 'segmented' }, [
+          el('button', {
+            type: 'button',
+            className: state.sketchMode === 'canvas' ? 'active' : '',
+            text: 'Zeichenfeld',
+            onClick: () => { state.sketchMode = 'canvas'; render(); }
+          }),
+          el('button', {
+            type: 'button',
+            className: state.sketchMode === 'grid' ? 'active' : '',
+            text: '16×16-Raster',
+            onClick: () => { state.sketchMode = 'grid'; render(); }
+          })
+        ]);
+
+        const toolBar = state.sketchMode === 'canvas'
+          ? el('div', { className: 'row-wrap' }, [
+              el('div', { className: 'segmented' }, [
+                el('button', {
+                  type: 'button',
+                  className: state.drawTool === 'pen' ? 'active' : '',
+                  text: 'Stift',
+                  onClick: () => { state.drawTool = 'pen'; render(); }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: state.drawTool === 'eraser' ? 'active' : '',
+                  text: 'Radierer',
+                  onClick: () => { state.drawTool = 'eraser'; render(); }
+                })
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm',
+                text: 'Leeren',
+                onClick: () => {
+                  state.canvasSnapshot = null;
+                  if (activeCanvasEl) {
+                    const ctx = activeCanvasEl.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, 240, 240);
+                  }
+                }
+              })
+            ])
+          : el('button', {
+              type: 'button',
+              className: 'btn btn-sm',
+              text: 'Raster leeren',
+              onClick: () => { state.gridData = new Array(256).fill(0); render(); }
+            });
+
+        return el('section', { className: 'card' }, [
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('div', { className: 'eyebrow', text: `Runde ${s.room.round_number} · Schicht 1 von 3 · Eingabe` }),
+              el('h2', { text: 'Kanten & Konturen abzeichnen' }),
+              el('p', {
+                className: 'lead',
+                text: 'Zeichne nur die wichtigsten groben Kanten, Linien und Kreise ab – keine Augenfarbe, kein Fell, keinen Hintergrund!'
+              })
+            ]),
+            modeSwitch
+          ]),
+          el('div', { className: 'split-grid' }, [
+            el('div', { className: 'media-frame' }, [
+              el('div', { className: 'muted', text: 'Originalbild (nur für Schicht 1 sichtbar)' }),
+              createSvgImageBox(task.image_key, 'svg-box')
+            ]),
+            el('div', { className: 'media-frame' }, [
+              el('div', { className: 'muted', text: 'Schwarz-Weiß-Ausgabe für Schicht 2' }),
+              el('div', { className: 'draw-wrap' }, [
+                state.sketchMode === 'canvas' ? buildCanvasWidget() : buildPixelGridWidget(),
+                toolBar
+              ])
+            ])
+          ]),
+          el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 22px;' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-lg',
+              text: 'Kanten-Skizze an Schicht 2 senden',
+              onClick: handleSubmitLayer1
+            })
+          ])
+        ]);
+      }
+
+      function renderStudentLayer2(s) {
+        const task = s.task;
+        if (!task) {
+          return renderWaitingCard(
+            'Keine Skizze zugewiesen',
+            'Warte kurz auf den nächsten Phasenwechsel durch die Lehrkraft.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+        if (task.submitted) {
+          return renderWaitingCard(
+            'Merkmale übermittelt!',
+            'Dein 5er-Zahlenvektor geht anonym weiter an eine andere Person in Schicht 3.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+
+        const list = el('div', { className: 'feature-list' });
+        FEATURES.forEach((f, idx) => {
+          const group = el('div', { className: 'rating-group', role: 'group', 'aria-label': f.label });
+          for (let val = 0; val <= 3; val++) {
+            group.appendChild(el('button', {
+              type: 'button',
+              className: 'rating-btn' + (state.layer2Features[idx] === val ? ' active' : ''),
+              onClick: () => {
+                state.layer2Features[idx] = val;
+                render();
+              }
+            }, [
+              String(val),
+              el('small', { text: RATING_LABELS[val] })
+            ]));
+          }
+          list.appendChild(el('div', { className: 'feature-row' }, [
+            el('div', { className: 'feature-name' }, [
+              el('span', { className: 'feature-index', text: `${idx + 1}.` }),
+              f.label
+            ]),
+            group
+          ]));
+        });
+
+        const sketchFrame = el('div', { className: 'svg-box' }, [
+          createSketchImg(task.layer1_sketch, 'Abstrahierte Kanten-Skizze aus Schicht 1')
+        ]);
+
+        return el('section', { className: 'card' }, [
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('div', { className: 'eyebrow', text: `Runde ${s.room.round_number} · Schicht 2 von 3 · Verdeckte Merkmale` }),
+              el('h2', { text: '5 Merkmale bewerten (0 bis 3)' }),
+              el('p', {
+                className: 'lead',
+                text: 'Du siehst ausschließlich die Kanten-Skizze einer anderen Person – weder das Originalbild noch deren Namen. Bewerte jedes Merkmal von 0 (nicht da) bis 3 (stark da).'
+              })
+            ])
+          ]),
+          el('div', { className: 'split-grid' }, [
+            el('div', { className: 'media-frame' }, [
+              el('div', { className: 'muted', text: 'Anonyme Kanten-Skizze aus Schicht 1' }),
+              sketchFrame
+            ]),
+            list
+          ]),
+          el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 22px;' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-lg',
+              text: '5 Zahlenwerte an Schicht 3 senden',
+              onClick: handleSubmitLayer2
+            })
+          ])
+        ]);
+      }
+
+      function renderScoresCards(math) {
+        return el('div', { className: 'scores-grid' }, CLASSES.map((cls) => {
+          const isWin = math.winner === cls.key;
+          const pct = Math.round(math.probs[cls.key] * 10) / 10;
+          const pctDisplay = pct.toFixed(pct % 1 === 0 ? 0 : 1).replace('.', ',');
+          return el('div', { className: 'score-card' + (isWin ? ' winner' : '') }, [
+            el('div', { className: 'score-head' }, [
+              el('span', { className: 'score-class', text: isWin ? `${cls.label} (Entscheidung)` : cls.label }),
+              el('span', { className: 'score-pct tabular', text: `${pctDisplay} %` })
+            ]),
+            el('div', { className: 'score-raw', text: `Gesamtpunktzahl: ${formatSigned(math.scores[cls.key])}` }),
+            el('div', { className: 'bar-track' }, [
+              el('div', { className: `bar-fill ${cls.barClass}`, style: `width: ${Math.max(2, pct)}%;` })
+            ])
+          ]);
+        }));
+      }
+
+      function renderWeightsTable(features, weights, editable, onChange) {
+        const math = computeLayer3Math(features, weights);
+        const thead = el('thead', {}, [
+          el('tr', {}, [
+            el('th', { text: 'Klasse' }),
+            ...FEATURES.map((f, i) => el('th', { text: `${i + 1}. ${f.label} (${features[i]})` })),
+            el('th', { text: 'Summe' })
+          ])
+        ]);
+
+        const tbody = el('tbody', {}, CLASSES.map((cls) => {
+          const cells = [
+            el('td', {}, [el('strong', { text: cls.label })])
+          ];
+          for (let i = 0; i < 5; i++) {
+            const wVal = weights[cls.key][i];
+            const contrib = math.contribs[cls.key][i];
+            const wClass = wVal > 0 ? 'weight-val pos' : wVal < 0 ? 'weight-val neg' : 'weight-val';
+            const valueSpan = el('span', { className: wClass, text: `× ${formatSigned(wVal)}` });
+            const contribSpan = el('span', { className: 'weight-contrib', text: `= ${formatSigned(contrib)}` });
+            const cellBox = el('div', { className: 'weight-cell-box' }, [
+              el('div', { className: 'weight-row-top' }, [valueSpan, contribSpan])
+            ]);
+
+            if (editable) {
+              const slider = el('input', {
+                type: 'range',
+                min: '-2',
+                max: '2',
+                step: '0.5',
+                value: String(wVal),
+                className: 'weight-slider',
+                'aria-label': `Gewicht ${cls.label} für ${FEATURES[i].label}`,
+                onInput: (e) => {
+                  const num = Number(e.target.value);
+                  onChange(cls.key, i, num);
+                }
+              });
+              cellBox.appendChild(slider);
+            }
+            cells.push(el('td', {}, [cellBox]));
+          }
+          cells.push(el('td', { className: 'mono', style: 'font-weight: 700; font-size: 1rem;' }, formatSigned(math.scores[cls.key])));
+          return el('tr', {}, cells);
+        }));
+
+        return { table: el('div', { className: 'table-scroll' }, [el('table', { className: 'weights-table' }, [thead, tbody])]), math };
+      }
+
+      function renderStudentLayer3(s) {
+        const task = s.task;
+        if (!task) {
+          return renderWaitingCard(
+            'Kein Merkmalsvektor zugewiesen',
+            'Warte kurz auf die nächste Phase.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+        if (task.submitted) {
+          const predLabel = CLASS_LABEL_MAP[task.submitted_prediction] || '?';
+          return renderWaitingCard(
+            `Entscheidung gesendet: ${predLabel}`,
+            'Warte auf die Klasse. Sobald die Lehrkraft die Auflösung aufdeckt, siehst du das echte Originalbild.',
+            s.counts.phase_done,
+            s.counts.phase_total
+          );
+        }
+
+        const isTraining = s.room.mode === 'training';
+        const features = task.layer2_features || [0, 0, 0, 0, 0];
+
+        const vectorStrip = el('div', { className: 'vector-strip' }, FEATURES.map((f, i) => (
+          el('div', { className: 'vector-item' }, [
+            el('div', { className: 'vector-val', text: String(features[i]) }),
+            el('div', { className: 'vector-label', text: `${i + 1}. ${f.label}` })
+          ])
+        )));
+
+        const dynamicArea = el('div', {});
+        const updateLiveMath = () => {
+          dynamicArea.textContent = '';
+          const { table, math } = renderWeightsTable(features, state.layer3Weights, isTraining, (clsKey, idx, num) => {
+            state.layer3Weights[clsKey][idx] = num;
+            updateLiveMath();
+          });
+          dynamicArea.appendChild(table);
+          dynamicArea.appendChild(renderScoresCards(math));
+        };
+        updateLiveMath();
+
+        return el('section', { className: 'card' }, [
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('div', {
+                className: 'eyebrow',
+                text: `Runde ${s.room.round_number} · Schicht 3 von 3 · ${isTraining ? 'Trainings-Modus (Gewichte drehen)' : 'Inferenz-Modus (Standard-Gewichte)'}`
+              }),
+              el('h2', { text: 'Gewichtete Entscheidung berechnen' }),
+              el('p', {
+                className: 'lead',
+                text: isTraining
+                  ? 'Stelle die Schieberegler (-2 bis +2) ein und beobachte, wie sich Punktzahlen und Prozentbalken (Softmax) verändern.'
+                  : 'Du siehst ausschließlich diese 5 Zahlenwerte – weder Bild noch Skizze. Jedes Merkmal wird mit seinem Gewicht multipliziert und addiert (Softmax zeigt die Wahrscheinlichkeit).'
+              })
+            ]),
+            isTraining
+              ? el('button', {
+                  type: 'button',
+                  className: 'btn btn-sm',
+                  text: 'Standard-Gewichte',
+                  onClick: () => {
+                    state.layer3Weights = cloneWeights(DEFAULT_WEIGHTS);
+                    updateLiveMath();
+                  }
+                })
+              : el('span', { className: 'muted', text: 'Gewichte schreibgeschützt' })
+          ]),
+          el('div', { className: 'muted', style: 'font-weight: 600;', text: `Eingangsvektor aus Schicht 2: [${features.join(', ')}]` }),
+          vectorStrip,
+          dynamicArea,
+          el('p', {
+            className: 'muted',
+            style: 'margin-top: 12px; font-size: 0.84rem;',
+            text: 'Rechnung je Zelle: Merkmal × Gewicht = Beitrag. Die Gesamtpunktzahl ist die Summe aller 5 Beiträge; die Prozentwerte entstehen über die Softmax-Funktion.'
+          }),
+          el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 20px;' }, [
+            el('button', {
+              type: 'button',
+              className: 'btn btn-primary btn-lg',
+              text: 'Entscheidung absenden',
+              onClick: handleSubmitLayer3
+            })
+          ])
+        ]);
+      }
+
+      function renderChainFlow(chain, showAuthors) {
+        if (!chain) {
+          return el('p', { className: 'muted', text: 'Für diese Ansicht liegt keine abgeschlossene Kette vor.' });
+        }
+        const imgMeta = IMAGE_POOL[chain.image_key];
+        const features = chain.layer2_features || [];
+        const weights = chain.layer3_weights || DEFAULT_WEIGHTS;
+        const math = computeLayer3Math(features.length === 5 ? features : [0, 0, 0, 0, 0], weights);
+        const trueLabel = CLASS_LABEL_MAP[chain.true_label] || chain.true_label;
+        const predLabel = chain.layer3_prediction ? CLASS_LABEL_MAP[chain.layer3_prediction] : 'Offen';
+        const isCorrect = Boolean(chain.correct);
+
+        const verdictBox = el('div', { className: 'outcome-box ' + (isCorrect ? 'outcome-ok' : 'outcome-err') }, [
+          el('span', { text: isCorrect ? '✓' : '✕', 'aria-hidden': 'true' }),
+          el('span', {
+            text: isCorrect
+              ? `Treffer! Netz sagte „${predLabel}“ – Original war „${trueLabel}“.`
+              : `Irrtum! Netz sagte „${predLabel}“ – Original war „${trueLabel}“.`
+          })
+        ]);
+
+        const flow = el('div', { className: 'chain-flow' }, [
+          el('div', { className: 'chain-step' }, [
+            el('div', { className: 'chain-step-title', text: showAuthors ? `Original · ${chain.l1_nickname}` : 'Originalbild (aufgedeckt)' }),
+            createSvgImageBox(chain.image_key, 'chain-mini-img'),
+            el('strong', { style: 'font-size: 0.9rem;', text: imgMeta ? imgMeta.title : trueLabel })
+          ]),
+          el('div', { className: 'chain-arrow', text: '→', 'aria-hidden': 'true' }),
+          el('div', { className: 'chain-step' }, [
+            el('div', { className: 'chain-step-title', text: showAuthors ? `Schicht 1 · ${chain.l1_nickname}` : 'Schicht-1-Skizze' }),
+            el('div', { className: 'chain-mini-img' }, [
+              chain.layer1_sketch
+                ? createSketchImg(chain.layer1_sketch, 'Kanten-Skizze')
+                : el('span', { className: 'muted', text: 'Keine Skizze' })
+            ]),
+            el('span', { className: 'muted', style: 'font-size: 0.8rem;', text: chain.layer1_mode === 'grid' ? '16×16-Raster' : 'Freihand-Zeichenfeld' })
+          ]),
+          el('div', { className: 'chain-arrow', text: '→', 'aria-hidden': 'true' }),
+          el('div', { className: 'chain-step' }, [
+            el('div', { className: 'chain-step-title', text: showAuthors ? `Schicht 2 · ${chain.l2_nickname}` : 'Schicht-2-Vektor' }),
+            el('div', { className: 'mono', style: 'font-size: 1.05rem; font-weight: 700; color: var(--accent);', text: `[${features.join(', ')}]` }),
+            el('div', { className: 'vec-list-compact' }, FEATURES.map((f, i) => (
+              el('div', {}, [
+                el('span', { className: 'muted', text: `${i + 1}. ${f.label}` }),
+                el('strong', { className: 'mono', text: features[i] !== undefined ? String(features[i]) : '–' })
+              ])
+            )))
+          ]),
+          el('div', { className: 'chain-arrow', text: '→', 'aria-hidden': 'true' }),
+          el('div', { className: 'chain-step' }, [
+            el('div', { className: 'chain-step-title', text: showAuthors ? `Schicht 3 · ${chain.l3_nickname}` : 'Schicht-3-Ergebnis' }),
+            el('div', { style: 'font-size: 1.2rem; font-weight: 700;', text: predLabel }),
+            el('div', { className: 'vec-list-compact' }, CLASSES.map((cls) => (
+              el('div', {}, [
+                el('span', { text: cls.label }),
+                el('span', { className: 'mono', text: `${formatSigned(math.scores[cls.key])} (${Math.round(math.probs[cls.key])} %)` })
+              ])
+            )))
+          ])
+        ]);
+
+        const detailTable = renderWeightsTable(features.length === 5 ? features : [0, 0, 0, 0, 0], weights, false, () => {}).table;
+
+        return el('div', { style: 'display: flex; flex-direction: column; gap: 16px;' }, [
+          verdictBox,
+          flow,
+          el('div', {}, [
+            el('div', { className: 'muted', style: 'font-weight: 600; margin-bottom: 8px;', text: 'Verwendete Gewichte & Berechnung in Schicht 3' }),
+            detailTable
+          ])
+        ]);
+      }
+
+      function renderStudentReveal(s) {
+        const rev = s.reveal || {};
+        const tab = state.revealTab;
+        const activeChain = tab === 'evaluated' ? rev.evaluated_chain : rev.started_chain;
+
+        return el('section', { className: 'card' }, [
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('div', { className: 'eyebrow', text: `Runde ${s.room.round_number} · Gemeinsame Auflösung` }),
+              el('h2', { text: 'Die Informationsbarriere ist gelüftet' }),
+              el('p', {
+                className: 'lead',
+                text: 'Vergleiche deine Entscheidung aus Schicht 3 mit dem aufgedeckten Originalbild und sieh nach, was aus deinem eigenen Startbild wurde.'
+              })
+            ]),
+            el('div', { className: 'segmented' }, [
+              el('button', {
+                type: 'button',
+                className: tab === 'evaluated' ? 'active' : '',
+                text: 'Von mir bewertet (Schicht 3)',
+                onClick: () => { state.revealTab = 'evaluated'; render(); }
+              }),
+              el('button', {
+                type: 'button',
+                className: tab === 'started' ? 'active' : '',
+                text: 'Mein Startbild (Schicht 1)',
+                onClick: () => { state.revealTab = 'started'; render(); }
+              })
+            ])
+          ]),
+          renderChainFlow(activeChain, false)
+        ]);
+      }
+
+      function renderStudentView() {
+        const s = state.studentState;
+        if (!s) {
+          return el('section', { className: 'card waiting-card container-narrow' }, [
+            el('h2', { text: 'Verbinde mit Klassenraum…' }),
+            el('p', { className: 'muted', text: 'Bitte kurz warten.' })
+          ]);
+        }
+
+        const wrap = el('div', {});
+        wrap.appendChild(renderPhaseStrip(s.room.phase));
+
+        if (s.room.phase === 'lobby') {
+          wrap.appendChild(renderWaitingCard(
+            `Willkommen, ${s.participant.nickname}!`,
+            `Du bist im Raum ${s.room.code}. Warte, bis die Lehrkraft Runde ${s.room.round_number + 1} startet.`,
+            s.counts.participants,
+            s.counts.participants
+          ));
+        } else if (s.room.phase === 'layer1') {
+          wrap.appendChild(renderStudentLayer1(s));
+        } else if (s.room.phase === 'layer2') {
+          wrap.appendChild(renderStudentLayer2(s));
+        } else if (s.room.phase === 'layer3') {
+          wrap.appendChild(renderStudentLayer3(s));
+        } else if (s.room.phase === 'reveal') {
+          wrap.appendChild(renderStudentReveal(s));
+        }
+        return wrap;
+      }
+
+      /* ---------------- LEHRKRAFT / BEAMER ---------------- */
+      function renderTeacherView() {
+        const d = state.teacherDashboard;
+        if (!d) {
+          return el('section', { className: 'card waiting-card container-narrow' }, [
+            el('h2', { text: 'Lade Lehrkraft-Dashboard…' })
+          ]);
+        }
+
+        const room = d.room;
+        const prog = d.progress;
+        const phase = room.phase;
+
+        let activeDone = 0;
+        let activeTotal = 0;
+        let phaseLabel = 'Lobby';
+        if (phase === 'layer1') {
+          activeDone = prog.l1_done; activeTotal = prog.l1_total; phaseLabel = 'Phase 1 · Kanten & Konturen';
+        } else if (phase === 'layer2') {
+          activeDone = prog.l2_done; activeTotal = prog.l2_total; phaseLabel = 'Phase 2 · Verdeckte Merkmale';
+        } else if (phase === 'layer3') {
+          activeDone = prog.l3_done; activeTotal = prog.l3_total; phaseLabel = 'Phase 3 · Gewichtete Entscheidung';
+        } else if (phase === 'reveal') {
+          activeDone = prog.evaluated; activeTotal = prog.l1_total; phaseLabel = 'Phase 4 · Gemeinsame Auflösung';
+        }
+
+        const phaseButtons = [];
+        if (phase === 'lobby' || phase === 'reveal') {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-lg',
+            text: phase === 'lobby' ? 'Runde 1 starten' : `Neue Runde ${room.round_number + 1} starten`,
+            onClick: () => teacherAction('teacher_start_round', {
+              p_image_set: state.teacherSetup.imageSet,
+              p_mode: state.teacherSetup.mode,
+              p_auto_advance: state.teacherSetup.autoAdvance
+            })
+          }));
+        }
+        if (phase === 'layer1') {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-lg',
+            text: 'Weiter zu Phase 2 (Zufalls-Zuweisung)',
+            onClick: () => teacherAction('teacher_advance_phase', { p_target_phase: 'layer2' })
+          }));
+        }
+        if (phase === 'layer2') {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-lg',
+            text: 'Weiter zu Phase 3 (Zufalls-Zuweisung)',
+            onClick: () => teacherAction('teacher_advance_phase', { p_target_phase: 'layer3' })
+          }));
+        }
+        if (phase === 'layer3') {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn btn-primary btn-lg',
+            text: 'Auflösung aufdecken',
+            onClick: () => teacherAction('teacher_advance_phase', { p_target_phase: 'reveal' })
+          }));
+        }
+        if (IS_DEMO_MODE && (phase === 'layer1' || phase === 'layer2' || phase === 'layer3')) {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn',
+            text: 'Demo-Klasse vervollständigen',
+            onClick: () => teacherAction('demo_complete_bots', {})
+          }));
+        }
+        if (phase !== 'lobby') {
+          phaseButtons.push(el('button', {
+            type: 'button',
+            className: 'btn btn-danger btn-sm',
+            text: 'Zurück zur Lobby',
+            onClick: () => teacherAction('teacher_advance_phase', { p_target_phase: 'lobby' })
+          }));
+        }
+
+        const headerCard = el('section', { className: 'card' }, [
+          renderPhaseStrip(phase),
+          el('div', { className: 'beamer-header' }, [
+            el('div', {}, [
+              el('div', { className: 'muted', text: 'Raumcode für Schülerinnen & Schüler' }),
+              el('div', { className: 'room-code-big', text: room.code })
+            ]),
+            el('div', { style: 'text-align: right;' }, [
+              el('div', { className: 'muted', text: `${phaseLabel} · Runde ${room.round_number}` }),
+              el('div', { className: 'tabular', style: 'font-size: 1.5rem; font-weight: 700; margin-top: 2px;' },
+                phase === 'lobby' ? `${d.participants.length} im Raum` : `${activeDone} / ${activeTotal} fertig`
+              )
+            ])
+          ]),
+          el('div', { className: 'controls-grid' }, [
+            el('div', { className: 'control-block' }, [
+              el('label', { className: 'block-label', text: 'Bildset für nächste Runde' }),
+              el('div', { className: 'segmented' }, [
+                el('button', {
+                  type: 'button',
+                  className: state.teacherSetup.imageSet === 'standard' ? 'active' : '',
+                  text: 'Standardbilder',
+                  onClick: () => {
+                    state.teacherSetup.imageSet = 'standard';
+                    teacherAction('teacher_update_settings', { p_image_set: 'standard' });
+                  }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: state.teacherSetup.imageSet === 'tricky' ? 'active' : '',
+                  text: 'Knifflige Bilder',
+                  onClick: () => {
+                    state.teacherSetup.imageSet = 'tricky';
+                    teacherAction('teacher_update_settings', { p_image_set: 'tricky' });
+                  }
+                })
+              ])
+            ]),
+            el('div', { className: 'control-block' }, [
+              el('label', { className: 'block-label', text: 'Modus in Schicht 3' }),
+              el('div', { className: 'segmented' }, [
+                el('button', {
+                  type: 'button',
+                  className: state.teacherSetup.mode === 'inference' ? 'active' : '',
+                  text: 'Inferenz (fest)',
+                  onClick: () => {
+                    state.teacherSetup.mode = 'inference';
+                    teacherAction('teacher_update_settings', { p_mode: 'inference' });
+                  }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: state.teacherSetup.mode === 'training' ? 'active' : '',
+                  text: 'Training (drehen)',
+                  onClick: () => {
+                    state.teacherSetup.mode = 'training';
+                    teacherAction('teacher_update_settings', { p_mode: 'training' });
+                  }
+                })
+              ])
+            ]),
+            el('div', { className: 'control-block' }, [
+              el('label', { className: 'block-label', text: 'Ablauf' }),
+              el('label', { className: 'checkbox-row' }, [
+                el('input', {
+                  type: 'checkbox',
+                  checked: state.teacherSetup.autoAdvance,
+                  onChange: (e) => {
+                    state.teacherSetup.autoAdvance = e.target.checked;
+                    teacherAction('teacher_update_settings', { p_auto_advance: e.target.checked });
+                  }
+                }),
+                'Automatisch weiterschalten, wenn alle fertig'
+              ])
+            ])
+          ]),
+          phase !== 'lobby' && activeTotal > 0
+            ? el('div', { className: 'progress-wrap' }, [
+                el('div', { className: 'progress-label' }, [
+                  el('span', { text: 'Klassen-Fortschritt' }),
+                  el('span', { text: `${activeDone} von ${activeTotal} (${Math.round((activeDone / activeTotal) * 100)} %)` })
+                ]),
+                el('div', { className: 'progress-track' }, [
+                  el('div', { className: 'progress-fill', style: `width: ${Math.round((activeDone / activeTotal) * 100)}%;` })
+                ])
+              ])
+            : null,
+          el('div', { className: 'row-wrap', style: 'margin-top: 22px; justify-content: space-between;' }, [
+            el('div', { className: 'row-wrap' }, phaseButtons)
+          ])
+        ]);
+
+        const partsCard = el('section', { className: 'card' }, [
+          el('div', { className: 'card-header' }, [
+            el('div', {}, [
+              el('h2', { text: `Teilnehmende (${d.participants.length})` }),
+              el('p', { className: 'muted', style: 'margin: 2px 0 0;', text: 'Bei 3 oder mehr Personen erhält niemand sein eigenes Bild oder seine eigene Skizze zurück.' })
+            ])
+          ]),
+          d.participants.length === 0
+            ? el('p', { className: 'muted', text: 'Noch niemand beigetreten. Zeige den Raumcode am Beamer.' })
+            : el('div', { className: 'participant-grid' }, d.participants.map((p) => {
+                let stText = 'Bereit';
+                let stDone = false;
+                if (phase === 'layer1') { stText = p.l1_done ? '✓ Fertig' : (p.l1_assigned ? 'Zeichnet…' : 'Wartet'); stDone = p.l1_done; }
+                else if (phase === 'layer2') { stText = p.l2_done ? '✓ Fertig' : (p.l2_assigned ? 'Bewertet…' : 'Wartet'); stDone = p.l2_done; }
+                else if (phase === 'layer3') { stText = p.l3_done ? '✓ Fertig' : (p.l3_assigned ? 'Rechnet…' : 'Wartet'); stDone = p.l3_done; }
+                else if (phase === 'reveal') { stText = p.l3_done ? '✓ Abgeschlossen' : 'Offen'; stDone = p.l3_done; }
+
+                return el('div', { className: 'participant-row' }, [
+                  el('span', { className: 'participant-name', text: p.nickname }),
+                  el('div', { className: 'row-wrap', style: 'gap: 6px; flex-wrap: nowrap;' }, [
+                    el('span', { className: 'participant-state' + (stDone ? ' done' : ''), text: stText }),
+                    phase === 'lobby' && !p.isBot
+                      ? el('button', {
+                          type: 'button',
+                          className: 'btn btn-sm',
+                          style: 'min-height: 28px; padding: 2px 8px; font-size: 0.78rem;',
+                          text: '✕',
+                          'aria-label': `${p.nickname} entfernen`,
+                          onClick: () => teacherAction('teacher_remove_participant', { p_participant_id: p.id })
+                        })
+                      : null
+                  ])
+                ]);
+              }))
+        ]);
+
+        const out = el('div', {}, [headerCard]);
+
+        if (phase === 'reveal') {
+          const allChains = d.chains || [];
+          const filtered = allChains.filter((c) => {
+            if (state.teacherFilter === 'wrong') return !c.correct;
+            if (state.teacherFilter === 'correct') return c.correct;
+            return true;
+          });
+          const accPct = prog.evaluated > 0 ? Math.round((prog.correct / prog.evaluated) * 100) : 0;
+
+          const revealCard = el('section', { className: 'card' }, [
+            el('div', { className: 'card-header' }, [
+              el('div', {}, [
+                el('div', { className: 'eyebrow', text: `Runde ${room.round_number} · ${room.image_set === 'standard' ? 'Standardbilder' : 'Knifflige Bilder'} · ${room.mode === 'training' ? 'Trainings-Modus' : 'Inferenz-Modus'}` }),
+                el('h2', { text: 'Klassen-Auswertung für den Beamer' }),
+                el('p', { className: 'muted', style: 'margin: 4px 0 0;', text: 'Klicke auf eine Kachel, um die gesamte Kette gemeinsam als Blackbox zu besprechen.' })
+              ]),
+              el('div', { className: 'segmented' }, [
+                el('button', {
+                  type: 'button',
+                  className: state.teacherFilter === 'all' ? 'active' : '',
+                  text: `Alle (${allChains.length})`,
+                  onClick: () => { state.teacherFilter = 'all'; render(); }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: state.teacherFilter === 'wrong' ? 'active' : '',
+                  text: `Irrtümer (${allChains.filter((c) => !c.correct).length})`,
+                  onClick: () => { state.teacherFilter = 'wrong'; render(); }
+                }),
+                el('button', {
+                  type: 'button',
+                  className: state.teacherFilter === 'correct' ? 'active' : '',
+                  text: `Treffer (${allChains.filter((c) => c.correct).length})`,
+                  onClick: () => { state.teacherFilter = 'correct'; render(); }
+                })
+              ])
+            ]),
+            el('div', { className: 'stats-row' }, [
+              el('div', { className: 'stat-box' }, [
+                el('div', { className: 'stat-value', text: `${accPct} %` }),
+                el('div', { className: 'stat-label', text: 'Trefferquote der Klasse' })
+              ]),
+              el('div', { className: 'stat-box' }, [
+                el('div', { className: 'stat-value', style: 'color: var(--ok);', text: `${prog.correct}` }),
+                el('div', { className: 'stat-label', text: 'Richtig erkannt' })
+              ]),
+              el('div', { className: 'stat-box' }, [
+                el('div', { className: 'stat-value', style: 'color: var(--err);', text: `${prog.evaluated - prog.correct}` }),
+                el('div', { className: 'stat-label', text: 'Fehlklassifikationen' })
+              ])
+            ]),
+            filtered.length === 0
+              ? el('p', { className: 'muted', text: 'Keine Ketten in diesem Filter.' })
+              : el('div', { className: 'chain-tiles' }, filtered.map((c) => {
+                  const imgMeta = IMAGE_POOL[c.image_key];
+                  const pred = c.layer3_prediction ? CLASS_LABEL_MAP[c.layer3_prediction] : 'Offen';
+                  const truth = CLASS_LABEL_MAP[c.true_label] || c.true_label;
+                  return el('button', {
+                    type: 'button',
+                    className: 'chain-tile ' + (c.correct ? 'tile-ok' : 'tile-err'),
+                    onClick: () => { state.modalChain = c; renderModal(); }
+                  }, [
+                    el('div', { className: 'tile-verdict ' + (c.correct ? 'ok' : 'err') }, [
+                      el('span', { text: c.correct ? '✓ Treffer' : '✕ Irrtum' }),
+                      el('span', { className: 'mono', text: `[${(c.layer2_features || []).join(',')}]` })
+                    ]),
+                    el('div', { className: 'tile-pair' }, [
+                      createSvgImageBox(c.image_key, 'chain-mini-img'),
+                      el('div', { className: 'chain-mini-img' }, [
+                        c.layer1_sketch
+                          ? createSketchImg(c.layer1_sketch, 'Skizze')
+                          : el('span', { className: 'muted', text: '–' })
+                      ])
+                    ]),
+                    el('div', { style: 'font-size: 0.86rem; color: var(--ink);' }, [
+                      el('strong', { text: imgMeta ? imgMeta.title : truth }),
+                      el('span', { className: 'muted', text: ` → Netz: ${pred}` })
+                    ])
+                  ]);
+                }))
+          ]);
+          out.appendChild(revealCard);
+        }
+
+        out.appendChild(partsCard);
+        return out;
+      }
+
+      /* ---------------- MODAL (Beamer-Diskussion) ---------------- */
+      function renderModal() {
+        const root = document.getElementById('modal-root');
+        root.textContent = '';
+        if (!state.modalChain) return;
+
+        const c = state.modalChain;
+        const imgMeta = IMAGE_POOL[c.image_key];
+        const backdrop = el('div', {
+          className: 'modal-backdrop',
+          role: 'dialog',
+          'aria-modal': 'true',
+          onClick: (e) => {
+            if (e.target === backdrop) {
+              state.modalChain = null;
+              renderModal();
+            }
+          }
+        }, [
+          el('div', { className: 'modal-panel' }, [
+            el('div', { className: 'card-header' }, [
+              el('div', {}, [
+                el('div', { className: 'eyebrow', text: 'Blackbox-Diskussion am Beamer' }),
+                el('h2', { text: imgMeta ? imgMeta.title : 'Abgeschlossene Kette' })
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm',
+                text: 'Schließen',
+                onClick: () => { state.modalChain = null; renderModal(); }
+              })
+            ]),
+            renderChainFlow(c, true)
+          ])
+        ]);
+
+        root.appendChild(backdrop);
+      }
+
+      /* ---------------- HAUPT-RENDER ---------------- */
+      function render() {
+        renderTopbar();
+        const app = document.getElementById('app');
+        app.textContent = '';
+
+        const banner = renderDemoBanner();
+        if (banner) app.appendChild(banner);
+        const err = renderErrorBanner();
+        if (err) app.appendChild(err);
+
+        if (state.view === 'landing') {
+          app.appendChild(renderLanding());
+        } else if (state.view === 'student') {
+          app.appendChild(renderStudentView());
+        } else if (state.view === 'teacher') {
+          app.appendChild(renderTeacherView());
+        }
+        renderModal();
+      }
+
+      /* ---------------- BOOT ---------------- */
+      document.getElementById('brand-btn').addEventListener('click', leaveToHome);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.modalChain) {
+          state.modalChain = null;
+          renderModal();
+        }
+      });
+
+      (async function init() {
+        const savedStudent = loadStudentSession();
+        const savedTeacher = loadTeacherSession();
+
+        if (savedTeacher && savedTeacher.code && savedTeacher.pin) {
+          state.teacherSession = savedTeacher;
+          state.view = 'teacher';
+          render();
+          await refreshTeacherDashboard(false);
+          startPolling();
+          return;
+        }
+
+        if (savedStudent && savedStudent.room_code && savedStudent.participant_id && savedStudent.session_token) {
+          state.studentSession = savedStudent;
+          state.form.studentCode = savedStudent.room_code;
+          state.form.studentNick = savedStudent.nickname || '';
+          state.view = 'student';
+          render();
+          try {
+            await refreshStudentState(false);
+            startPolling();
+          } catch (_) {
+            state.view = 'landing';
+            render();
+          }
+          return;
+        }
+
+        render();
+      })();
+    })();
+  </script>
+</body>
+</html>
