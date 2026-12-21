@@ -30,6 +30,8 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp index.html _site/index.html
+          if [ -f supabase-dpa.pdf ]; then cp supabase-dpa.pdf _site/supabase-dpa.pdf; fi
+          if [ -d docs ]; then mkdir -p _site/docs && cp -r docs/. _site/docs/; fi
           touch _site/.nojekyll
           ls -la _site
 

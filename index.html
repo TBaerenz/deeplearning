@@ -8,6 +8,7 @@
   <meta property="og:title" content="#deeplearning" />
   <meta property="og:description" content="Interaktive Klassen-Webapp für Informatik Klasse 10: Wir sind das Tiefe Neuronale Netz." />
   <meta http-equiv="Referrer-Policy" content="no-referrer" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Cg stroke='%2393c5fd' stroke-width='3' stroke-linecap='round'%3E%3Cline x1='16' y1='20' x2='32' y2='32'/%3E%3Cline x1='16' y1='44' x2='32' y2='32'/%3E%3Cline x1='32' y1='32' x2='48' y2='20'/%3E%3Cline x1='32' y1='32' x2='48' y2='44'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='16' cy='20' r='5.5'/%3E%3Ccircle cx='16' cy='44' r='5.5'/%3E%3Ccircle cx='32' cy='32' r='6.5'/%3E%3Ccircle cx='48' cy='20' r='5.5'/%3E%3Ccircle cx='48' cy='44' r='5.5'/%3E%3C/g%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -160,7 +161,7 @@
     .container {
       max-width: 1180px;
       margin: 0 auto;
-      padding: 24px 20px 56px;
+      padding: 24px 20px 84px;
     }
 
     .container-narrow {
@@ -204,7 +205,7 @@
 
     .toast {
       position: fixed;
-      bottom: 20px;
+      bottom: 54px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--ink);
@@ -795,14 +796,48 @@
 
     .weight-slider {
       width: 100%;
-      min-height: 28px;
+      min-height: 34px;
       accent-color: var(--accent);
       cursor: pointer;
+      touch-action: none;
     }
 
     .weight-slider:disabled {
       cursor: not-allowed;
       opacity: 0.65;
+    }
+
+    .weight-ctrl-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .weight-step-btn {
+      min-width: 30px;
+      min-height: 30px;
+      padding: 0;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .weight-step-btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .weight-step-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     /* Softmax results bars */
@@ -1250,6 +1285,272 @@
       .topbar-meta {
         display: none;
       }
+
+      .privacy-compare {
+        grid-template-columns: 1fr;
+      }
+
+      .privacy-tab {
+        font-size: 0.8rem;
+        padding: 7px 14px;
+      }
+    }
+
+    /* Subtiler Datenschutz-Tab unten (blinkt beim Warten genau einmal) */
+    .privacy-tab {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 -2px 10px rgba(20, 30, 43, 0.06);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 150ms var(--ease), border-color 150ms var(--ease), background 150ms var(--ease);
+    }
+
+    .privacy-tab:hover {
+      color: var(--accent);
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .privacy-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .privacy-tab svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+
+    .privacy-tab.blink-once {
+      animation: privacy-tab-once 2s var(--ease) 1;
+    }
+
+    @keyframes privacy-tab-once {
+      0% {
+        color: var(--ink-secondary);
+        border-color: var(--border);
+        background: var(--surface);
+        box-shadow: 0 -2px 10px rgba(20, 30, 43, 0.06);
+      }
+      30% {
+        color: var(--accent);
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        box-shadow: 0 -4px 18px rgba(29, 78, 216, 0.28);
+      }
+      65% {
+        color: var(--accent);
+        border-color: var(--accent-border);
+        background: var(--accent-soft);
+        box-shadow: 0 -3px 12px rgba(29, 78, 216, 0.14);
+      }
+      100% {
+        color: var(--ink-secondary);
+        border-color: var(--border);
+        background: var(--surface);
+        box-shadow: 0 -2px 10px rgba(20, 30, 43, 0.06);
+      }
+    }
+
+    /* Datenschutz- & Transparenz-Modal */
+    .privacy-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      font-size: 0.93rem;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .privacy-summary {
+      background: var(--ok-soft);
+      border: 1px solid var(--ok-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: var(--ink);
+    }
+
+    .privacy-summary strong {
+      color: var(--ok);
+    }
+
+    .privacy-summary ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    .privacy-summary li + li {
+      margin-top: 4px;
+    }
+
+    .privacy-live-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.9rem;
+    }
+
+    .privacy-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .privacy-section h3 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .privacy-section p {
+      margin: 0 0 8px;
+    }
+
+    .privacy-compare-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .privacy-compare-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .privacy-compare-title {
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .privacy-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .privacy-box {
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .privacy-box.ours {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+    }
+
+    .privacy-box.others {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .privacy-box-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .privacy-box.ours .privacy-box-label {
+      color: var(--ok);
+    }
+
+    .privacy-box.others .privacy-box-label {
+      color: var(--ink-muted);
+    }
+
+    .privacy-dpa-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    /* Unterstrichene Fachbegriffe mit Tooltip (Hover + Fokus + iPad-Tipp) */
+    .term-tip {
+      display: inline;
+      padding: 0;
+      margin: 0;
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: var(--accent);
+      text-decoration-thickness: 1.5px;
+      text-underline-offset: 3px;
+      cursor: help;
+    }
+
+    .term-tip:hover,
+    .term-tip:focus-visible,
+    .term-tip[aria-expanded="true"] {
+      color: var(--accent);
+      text-decoration-style: solid;
+      outline: none;
+    }
+
+    .term-tip:focus-visible {
+      background: var(--accent-soft);
+      border-radius: 3px;
+    }
+
+    .term-tooltip {
+      position: fixed;
+      z-index: 80;
+      max-width: min(300px, calc(100vw - 24px));
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow-lg);
+      pointer-events: none;
+    }
+
+    .term-tooltip strong {
+      display: block;
+      font-size: 0.8rem;
+      color: #bfdbfe;
+      margin-bottom: 2px;
+    }
+
+    @media (max-width: 640px) {
+      .privacy-box.ours {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
     }
   </style>
 </head>
@@ -1265,6 +1566,13 @@
   <main class="container" id="app"></main>
 
   <div id="modal-root"></div>
+  <button type="button" class="privacy-tab" id="privacy-tab-btn" aria-haspopup="dialog" aria-label="Datenschutz und Transparenz öffnen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      <path d="M9 12l2 2 4-4"/>
+    </svg>
+    <span>Datenschutz &amp; Transparenz</span>
+  </button>
   <div id="toast-root" aria-live="polite"></div>
 
   <script>
@@ -1279,6 +1587,16 @@
        * =================================================================== */
       const SUPABASE_URL = 'https://wtulrnlraihdcjlilzhq.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_3N-uJZwu1WhnS8I8EdxeiQ_JYeV-bct';
+
+      /* =====================================================================
+       * DATENSCHUTZ-KONFIGURATION (optional anpassbar)
+       * =================================================================== */
+      const PRIVACY_CONFIG = {
+        responsibleName: 'Lehrkraft / Fachschaft Informatik',
+        responsibleContact: '', // optional z. B. dienstliche E-Mail-Adresse
+        supabaseRegion: 'EU',
+        supabaseDpaUrl: 'https://supabase.com/legal/customer-resources/data-processing-addendum'
+      };
 
       const POLL_INTERVAL_MS = 1500;
       const STUDENT_SESSION_KEY = 'dl_student_session_v1';
@@ -1300,11 +1618,11 @@
        * FACHLICHE KONSTANTEN (Merkmale, Klassen, Standard-Gewichte)
        * =================================================================== */
       const FEATURES = [
-        { key: 'pointy_ears', label: 'Spitze Dreiecke oben' },
-        { key: 'round_head', label: 'Runde Form / Kopf' },
-        { key: 'legs', label: 'Längliche Balken / Beine' },
+        { key: 'tri_top', label: 'Spitze Dreiecke oben' },
+        { key: 'round_shape', label: 'Runde Form' },
+        { key: 'long_bars', label: 'Längliche Balken' },
         { key: 'box_shape', label: 'Rechteckige Kastenform' },
-        { key: 'wheels', label: 'Räder / Kreise unten' }
+        { key: 'horiz_lines', label: 'Waagerechte Linien' }
       ];
 
       const RATING_LABELS = ['nicht da', 'wenig', 'deutlich', 'stark da'];
@@ -1321,10 +1639,12 @@
         car: 'Auto'
       };
 
+      // „Runde Form“ ist absichtlich für alle 3 Klassen gleich gewichtet (+1),
+      // sodass ein runder Katzenkopf und ein runder Autoreifen allein nicht unterscheidbar sind.
       const DEFAULT_WEIGHTS = {
-        cat: [2, 2, 1, -1, -2],
-        dog: [-1, 1, 2, 1, -2],
-        car: [-2, -1, -2, 2, 2]
+        cat: [2, 1, 1, -1, -2],
+        dog: [-1, 1, 2, 1, -1],
+        car: [-2, 1, -2, 2, 2]
       };
 
       function cloneWeights(w) {
@@ -1385,7 +1705,7 @@
           title: 'Hund (Standard)',
           trueLabel: 'dog',
           hint: 'Hund mit hängenden Schlappohren, rundem Kopf und 4 Beinen.',
-          demoFeatures: [0, 2, 3, 2, 0],
+          demoFeatures: [0, 2, 3, 1, 1],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#eef6ee"/>
             <rect y="186" width="240" height="54" fill="#cde0c8"/>
@@ -1420,7 +1740,7 @@
           title: 'Auto (Standard)',
           trueLabel: 'car',
           hint: 'Limousine in Seitenansicht mit rechteckiger Karosserie und 2 Rädern.',
-          demoFeatures: [0, 0, 0, 3, 3],
+          demoFeatures: [0, 2, 0, 2, 3],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#eef4fa"/>
             <rect y="168" width="240" height="72" fill="#475569"/>
@@ -1486,7 +1806,7 @@
           title: 'Lieferwagen / Bus',
           trueLabel: 'car',
           hint: 'Kastenförmiges Fahrzeug mit klarer Rechteckform und 2 runden Rädern.',
-          demoFeatures: [0, 0, 0, 3, 3],
+          demoFeatures: [0, 2, 0, 3, 3],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#eef4fa"/>
             <rect y="170" width="240" height="70" fill="#475569"/>
@@ -1516,7 +1836,7 @@
           title: 'Schäferhund / Husky',
           trueLabel: 'dog',
           hint: 'Störbild: Hund mit auffällig spitzen Ohren (täuscht das Katzen-Gewicht!).',
-          demoFeatures: [3, 2, 3, 1, 0],
+          demoFeatures: [3, 2, 3, 1, 1],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#eef4f8"/>
             <rect y="186" width="240" height="54" fill="#cbd5e1"/>
@@ -1551,7 +1871,7 @@
           title: 'Katze im Karton',
           trueLabel: 'cat',
           hint: 'Störbild: Karton dominiert, Ohren sind verdeckt (täuscht Auto/Kasten!).',
-          demoFeatures: [0, 1, 0, 3, 0],
+          demoFeatures: [0, 1, 0, 3, 2],
           svg: `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vorlage für Schicht 1">
             <rect width="240" height="240" fill="#f5f3ef"/>
             <rect y="196" width="240" height="44" fill="#ddd6ca"/>
@@ -1669,6 +1989,124 @@
           img.src = dataUrl;
         }
         return img;
+      }
+
+      /* ---------------- TOOLTIP-HELFER FÜR FACHBEGRIFFE ---------------- */
+      let tooltipEl = null;
+      let activeTipBtn = null;
+      let tipPinned = false;
+
+      function hideTermTooltip() {
+        if (tooltipEl) {
+          tooltipEl.remove();
+          tooltipEl = null;
+        }
+        if (activeTipBtn) {
+          activeTipBtn.setAttribute('aria-expanded', 'false');
+          activeTipBtn = null;
+        }
+        tipPinned = false;
+      }
+
+      function positionTermTooltip(btn) {
+        if (!tooltipEl || !btn) return;
+        const rect = btn.getBoundingClientRect();
+        const ttRect = tooltipEl.getBoundingClientRect();
+        const margin = 10;
+        let left = rect.left + rect.width / 2 - ttRect.width / 2;
+        left = Math.max(margin, Math.min(window.innerWidth - ttRect.width - margin, left));
+        let top = rect.top - ttRect.height - 8;
+        if (top < margin) {
+          top = rect.bottom + 8;
+        }
+        tooltipEl.style.left = `${Math.round(left)}px`;
+        tooltipEl.style.top = `${Math.round(top)}px`;
+      }
+
+      function showTermTooltip(btn, label, explanation, pinned) {
+        if (activeTipBtn && activeTipBtn !== btn) {
+          activeTipBtn.setAttribute('aria-expanded', 'false');
+        }
+        if (!tooltipEl) {
+          tooltipEl = document.createElement('div');
+          tooltipEl.className = 'term-tooltip';
+          tooltipEl.setAttribute('role', 'tooltip');
+          document.body.appendChild(tooltipEl);
+        }
+        tooltipEl.textContent = '';
+        tooltipEl.appendChild(el('strong', { text: label }));
+        tooltipEl.appendChild(document.createTextNode(explanation));
+        activeTipBtn = btn;
+        tipPinned = Boolean(pinned);
+        btn.setAttribute('aria-expanded', 'true');
+        positionTermTooltip(btn);
+      }
+
+      function term(label, explanation) {
+        const btn = el('button', {
+          type: 'button',
+          className: 'term-tip',
+          text: label,
+          title: explanation,
+          'aria-expanded': 'false'
+        });
+        btn.addEventListener('mouseenter', () => {
+          if (!tipPinned) showTermTooltip(btn, label, explanation, false);
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (!tipPinned && activeTipBtn === btn) hideTermTooltip();
+        });
+        btn.addEventListener('focus', () => {
+          if (!tipPinned) showTermTooltip(btn, label, explanation, false);
+        });
+        btn.addEventListener('blur', () => {
+          if (!tipPinned && activeTipBtn === btn) hideTermTooltip();
+        });
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (tipPinned && activeTipBtn === btn) {
+            hideTermTooltip();
+          } else {
+            showTermTooltip(btn, label, explanation, true);
+          }
+        });
+        return btn;
+      }
+
+      const GLOSSARY = {
+        metadaten: 'Zusatzinfos zu einer Datei, z. B. Aufnahmeort (GPS), Uhrzeit oder Gerätemodell.',
+        kiTraining: 'Verwendung von Nutzerdaten, um ein KI-System weiter zu trainieren.',
+        token: 'Ein zufälliger Geheimcode im Browser, damit dich der Server nach einem Neuladen wiedererkennt.',
+        browserStorage: 'Kleiner Speicher direkt in deinem Browser auf dem iPad oder PC – nicht auf fremden Servern.',
+        sha256: 'Einweg-Verschlüsselung (Prüfsumme): Aus dem Text entsteht ein fester Code, der sich nicht zurückrechnen lässt.',
+        bcrypt: 'Besonders sicheres Hash-Verfahren für PINs und Passwörter, damit Erraten extrem schwer wird.',
+        cookies: 'Kleine Textdateien, die Websites im Browser ablegen, um dich wiederzuerkennen.',
+        trackingIds: 'Eindeutige Nummern, mit denen Firmen dich über mehrere Websites hinweg wiedererkennen.',
+        ipAdresse: 'Die aktuelle Internet-Adresse deines Anschlusses – nötig, damit der Server die Website an dich senden kann.',
+        drittanbieter: 'Fremde Firmen oder Server außerhalb dieser Website (z. B. Werbenetzwerke oder Schriftarten-Server).',
+        googleFonts: 'Schriftarten-Dienst von Google. Beim Laden erfährt Google automatisch deine IP-Adresse.',
+        analytics: 'Analyse-Programme, die messen, was du anklickst und wie lange du auf einer Seite bleibst.',
+        werbePixel: 'Unsichtbare Mini-Bilder, die einem Werbenetzwerk melden, dass du eine Seite besucht hast.',
+        https: 'Verschlüsselte Verbindung zwischen Browser und Server (Schloss-Symbol), damit niemand mitlesen kann.',
+        rls: 'Row Level Security: Sicherheitsregel direkt in der Datenbank, wer welche Tabellenzeilen lesen oder ändern darf.',
+        rpc: 'Remote Procedure Call: festgelegte Server-Funktion, über die der Browser nur ausdrücklich erlaubte Aktionen ausführt.',
+        kaskade: 'Datenbank-Regel: Wird ein Raum gelöscht, verschwinden automatisch alle zugehörigen Teilnehmenden und Skizzen.',
+        dsgvo: 'Datenschutz-Grundverordnung: das europäische Gesetz zum Schutz personenbezogener Daten.',
+        dpa: 'Data Processing Addendum (Vertrag zur Datenverarbeitung): regelt, dass ein Anbieter Daten nur nach Weisung verarbeitet.'
+      };
+
+      function formatExpiryDate(isoStr) {
+        if (!isoStr) return null;
+        const d = new Date(isoStr);
+        if (Number.isNaN(d.getTime())) return null;
+        try {
+          return new Intl.DateTimeFormat('de-DE', {
+            dateStyle: 'short',
+            timeStyle: 'short'
+          }).format(d) + ' Uhr';
+        } catch (_) {
+          return d.toLocaleString('de-DE');
+        }
       }
 
       function formatSigned(n) {
@@ -1870,6 +2308,10 @@
         teacherFilter: 'all', // 'all' | 'wrong' | 'correct'
         modalChain: null,
 
+        // Datenschutz-Transparenz
+        privacyOpen: false,
+        privacyBlinkedKeys: new Set(),
+
         // Formularwerte
         form: {
           studentCode: 'INFO10',
@@ -1934,9 +2376,13 @@
       }
 
       function studentRenderSignature(s) {
+        const phase = s.room.phase;
+        const isEditingTask = (phase === 'layer1' || phase === 'layer2' || phase === 'layer3') && s.task && !s.task.submitted;
         return JSON.stringify({
           room: s.room,
-          counts: s.counts,
+          // Während der aktiven Bearbeitung verhindern, dass Fortschritts-Updates
+          // anderer Mitschüler das Zeichenfeld oder die Schieberegler neu aufbauen.
+          counts: isEditingTask ? null : s.counts,
           pid: s.task ? s.task.pipeline_id : null,
           submitted: s.task ? s.task.submitted : null,
           reveal: Boolean(s.reveal),
@@ -2849,7 +3295,7 @@
               el('h2', { text: '5 Merkmale bewerten (0 bis 3)' }),
               el('p', {
                 className: 'lead',
-                text: 'Du siehst ausschließlich die Kanten-Skizze einer anderen Person – weder das Originalbild noch deren Namen. Bewerte jedes Merkmal von 0 (nicht da) bis 3 (stark da).'
+                text: 'Du siehst ausschließlich die Kanten-Skizze einer anderen Person – weder das Originalbild noch deren Namen. Bewerte jedes Merkmal von 0 (nicht da) bis 3 (stark da). Alle runden Formen zählen gleich (egal, ob groß oder klein, oben oder unten).'
               })
             ])
           ]),
@@ -2889,8 +3335,11 @@
         }));
       }
 
-      function renderWeightsTable(features, weights, editable, onChange) {
-        const math = computeLayer3Math(features, weights);
+      function createLayer3Widgets(features, weights, editable, onWeightChange) {
+        const cellRefs = {};
+        const sumRefs = {};
+        const scoreRefs = {};
+
         const thead = el('thead', {}, [
           el('tr', {}, [
             el('th', { text: 'Klasse' }),
@@ -2899,43 +3348,129 @@
           ])
         ]);
 
+        const clampWeight = (val) => Math.max(-2, Math.min(2, Math.round(val * 2) / 2));
+
         const tbody = el('tbody', {}, CLASSES.map((cls) => {
+          cellRefs[cls.key] = [];
           const cells = [
             el('td', {}, [el('strong', { text: cls.label })])
           ];
           for (let i = 0; i < 5; i++) {
-            const wVal = weights[cls.key][i];
-            const contrib = math.contribs[cls.key][i];
-            const wClass = wVal > 0 ? 'weight-val pos' : wVal < 0 ? 'weight-val neg' : 'weight-val';
-            const valueSpan = el('span', { className: wClass, text: `× ${formatSigned(wVal)}` });
-            const contribSpan = el('span', { className: 'weight-contrib', text: `= ${formatSigned(contrib)}` });
+            const valueSpan = el('span', { className: 'weight-val' });
+            const contribSpan = el('span', { className: 'weight-contrib' });
             const cellBox = el('div', { className: 'weight-cell-box' }, [
               el('div', { className: 'weight-row-top' }, [valueSpan, contribSpan])
             ]);
 
+            let slider = null;
+            let minusBtn = null;
+            let plusBtn = null;
+
             if (editable) {
-              const slider = el('input', {
+              slider = el('input', {
                 type: 'range',
                 min: '-2',
                 max: '2',
                 step: '0.5',
-                value: String(wVal),
+                value: String(weights[cls.key][i]),
                 className: 'weight-slider',
-                'aria-label': `Gewicht ${cls.label} für ${FEATURES[i].label}`,
-                onInput: (e) => {
-                  const num = Number(e.target.value);
-                  onChange(cls.key, i, num);
-                }
+                'aria-label': `Gewicht ${cls.label} für ${FEATURES[i].label}`
               });
-              cellBox.appendChild(slider);
+              const applyVal = (nextVal) => {
+                const clamped = clampWeight(nextVal);
+                weights[cls.key][i] = clamped;
+                slider.value = String(clamped);
+                if (typeof onWeightChange === 'function') onWeightChange(cls.key, i, clamped);
+                update();
+              };
+              slider.addEventListener('input', (e) => {
+                applyVal(Number(e.target.value));
+              });
+              slider.addEventListener('change', (e) => {
+                applyVal(Number(e.target.value));
+              });
+              minusBtn = el('button', {
+                type: 'button',
+                className: 'weight-step-btn',
+                text: '−',
+                'aria-label': `${cls.label}, ${FEATURES[i].label} verringern`,
+                onClick: () => applyVal(weights[cls.key][i] - 0.5)
+              });
+              plusBtn = el('button', {
+                type: 'button',
+                className: 'weight-step-btn',
+                text: '+',
+                'aria-label': `${cls.label}, ${FEATURES[i].label} erhöhen`,
+                onClick: () => applyVal(weights[cls.key][i] + 0.5)
+              });
+              cellBox.appendChild(el('div', { className: 'weight-ctrl-row' }, [minusBtn, slider, plusBtn]));
             }
+
+            cellRefs[cls.key].push({ valueSpan, contribSpan, slider, minusBtn, plusBtn });
             cells.push(el('td', {}, [cellBox]));
           }
-          cells.push(el('td', { className: 'mono', style: 'font-weight: 700; font-size: 1rem;' }, formatSigned(math.scores[cls.key])));
+          const sumTd = el('td', { className: 'mono', style: 'font-weight: 700; font-size: 1rem;' });
+          sumRefs[cls.key] = sumTd;
+          cells.push(sumTd);
           return el('tr', {}, cells);
         }));
 
-        return { table: el('div', { className: 'table-scroll' }, [el('table', { className: 'weights-table' }, [thead, tbody])]), math };
+        const scoresGrid = el('div', { className: 'scores-grid' }, CLASSES.map((cls) => {
+          const titleSpan = el('span', { className: 'score-class' });
+          const pctSpan = el('span', { className: 'score-pct tabular' });
+          const rawDiv = el('div', { className: 'score-raw' });
+          const barFill = el('div', { className: `bar-fill ${cls.barClass}` });
+          const card = el('div', { className: 'score-card' }, [
+            el('div', { className: 'score-head' }, [titleSpan, pctSpan]),
+            rawDiv,
+            el('div', { className: 'bar-track' }, [barFill])
+          ]);
+          scoreRefs[cls.key] = { card, titleSpan, pctSpan, rawDiv, barFill };
+          return card;
+        }));
+
+        function update() {
+          const math = computeLayer3Math(features, weights);
+          for (const cls of CLASSES) {
+            for (let i = 0; i < 5; i++) {
+              const wVal = weights[cls.key][i];
+              const contrib = math.contribs[cls.key][i];
+              const ref = cellRefs[cls.key][i];
+              ref.valueSpan.className = wVal > 0 ? 'weight-val pos' : wVal < 0 ? 'weight-val neg' : 'weight-val';
+              ref.valueSpan.textContent = `× ${formatSigned(wVal)}`;
+              ref.contribSpan.textContent = `= ${formatSigned(contrib)}`;
+              if (ref.slider && document.activeElement !== ref.slider) {
+                ref.slider.value = String(wVal);
+              }
+              if (ref.minusBtn) ref.minusBtn.disabled = wVal <= -2;
+              if (ref.plusBtn) ref.plusBtn.disabled = wVal >= 2;
+            }
+            sumRefs[cls.key].textContent = formatSigned(math.scores[cls.key]);
+
+            const sr = scoreRefs[cls.key];
+            const isWin = math.winner === cls.key;
+            const pct = Math.round(math.probs[cls.key] * 10) / 10;
+            const pctDisplay = pct.toFixed(pct % 1 === 0 ? 0 : 1).replace('.', ',');
+            sr.card.className = 'score-card' + (isWin ? ' winner' : '');
+            sr.titleSpan.textContent = isWin ? `${cls.label} (Entscheidung)` : cls.label;
+            sr.pctSpan.textContent = `${pctDisplay} %`;
+            sr.rawDiv.textContent = `Gesamtpunktzahl: ${formatSigned(math.scores[cls.key])}`;
+            sr.barFill.style.width = `${Math.max(2, pct)}%`;
+          }
+          return math;
+        }
+
+        const initialMath = update();
+        return {
+          table: el('div', { className: 'table-scroll' }, [el('table', { className: 'weights-table' }, [thead, tbody])]),
+          scoresGrid,
+          update,
+          math: initialMath
+        };
+      }
+
+      function renderWeightsTable(features, weights, editable, onChange) {
+        return createLayer3Widgets(features, weights, editable, onChange);
       }
 
       function renderStudentLayer3(s) {
@@ -2968,17 +3503,7 @@
           ])
         )));
 
-        const dynamicArea = el('div', {});
-        const updateLiveMath = () => {
-          dynamicArea.textContent = '';
-          const { table, math } = renderWeightsTable(features, state.layer3Weights, isTraining, (clsKey, idx, num) => {
-            state.layer3Weights[clsKey][idx] = num;
-            updateLiveMath();
-          });
-          dynamicArea.appendChild(table);
-          dynamicArea.appendChild(renderScoresCards(math));
-        };
-        updateLiveMath();
+        const widgets = createLayer3Widgets(features, state.layer3Weights, isTraining);
 
         return el('section', { className: 'card' }, [
           el('div', { className: 'card-header' }, [
@@ -2991,8 +3516,8 @@
               el('p', {
                 className: 'lead',
                 text: isTraining
-                  ? 'Stelle die Schieberegler (-2 bis +2) ein und beobachte, wie sich Punktzahlen und Prozentbalken (Softmax) verändern.'
-                  : 'Du siehst ausschließlich diese 5 Zahlenwerte – weder Bild noch Skizze. Jedes Merkmal wird mit seinem Gewicht multipliziert und addiert (Softmax zeigt die Wahrscheinlichkeit).'
+                  ? 'Stelle die Schieberegler oder −/+ Tasten (-2 bis +2) ein und beobachte, wie sich Punktzahlen und Prozentbalken (Softmax) live verändern.'
+                  : 'Du siehst ausschließlich diese 5 Zahlenwerte – weder Bild noch Skizze. Jedes Merkmal wird mit seinem Gewicht multipliziert und addiert (Softmax zeigt die Wahrscheinlichkeit). Hinweis: Zum freien Einstellen der Gewichte kann die Lehrkraft oben auf „Training (drehen)“ umschalten.'
               })
             ]),
             isTraining
@@ -3001,19 +3526,23 @@
                   className: 'btn btn-sm',
                   text: 'Standard-Gewichte',
                   onClick: () => {
-                    state.layer3Weights = cloneWeights(DEFAULT_WEIGHTS);
-                    updateLiveMath();
+                    const defaults = cloneWeights(DEFAULT_WEIGHTS);
+                    for (const cls of CLASSES) {
+                      state.layer3Weights[cls.key] = defaults[cls.key];
+                    }
+                    widgets.update();
                   }
                 })
-              : el('span', { className: 'muted', text: 'Gewichte schreibgeschützt' })
+              : el('span', { className: 'muted', text: 'Gewichte fest (Inferenz-Modus)' })
           ]),
           el('div', { className: 'muted', style: 'font-weight: 600;', text: `Eingangsvektor aus Schicht 2: [${features.join(', ')}]` }),
           vectorStrip,
-          dynamicArea,
+          widgets.table,
+          widgets.scoresGrid,
           el('p', {
             className: 'muted',
             style: 'margin-top: 12px; font-size: 0.84rem;',
-            text: 'Rechnung je Zelle: Merkmal × Gewicht = Beitrag. Die Gesamtpunktzahl ist die Summe aller 5 Beiträge; die Prozentwerte entstehen über die Softmax-Funktion.'
+            text: 'Rechnung je Zelle: Merkmal × Gewicht = Beitrag. „Runde Form“ zählt für alle Klassen gleich (+1), sodass runde Formen allein keine Klasse verraten. Die Prozentwerte entstehen über die Softmax-Funktion.'
           }),
           el('div', { className: 'row-wrap', style: 'justify-content: flex-end; margin-top: 20px;' }, [
             el('button', {
@@ -3454,10 +3983,281 @@
         return out;
       }
 
-      /* ---------------- MODAL (Beamer-Diskussion) ---------------- */
+      /* ---------------- DATENSCHUTZ-TAB (einmaliges Blinken beim Warten) ---------------- */
+      function isStudentWaiting() {
+        if (state.view !== 'student' || !state.studentState) return false;
+        const s = state.studentState;
+        const phase = s.room.phase;
+        if (phase === 'lobby') return true;
+        if (phase === 'layer1' || phase === 'layer2' || phase === 'layer3') {
+          return !s.task || Boolean(s.task.submitted);
+        }
+        return false;
+      }
+
+      function updatePrivacyTabBlink() {
+        const btn = document.getElementById('privacy-tab-btn');
+        if (!btn) return;
+        if (!isStudentWaiting()) {
+          btn.classList.remove('blink-once');
+          return;
+        }
+        const s = state.studentState;
+        const key = `${s.room.code}:${s.room.round_number}:${s.room.phase}:wait`;
+        if (state.privacyBlinkedKeys.has(key)) return;
+        state.privacyBlinkedKeys.add(key);
+        btn.classList.remove('blink-once');
+        // Reflow erzwingen, damit die Animation genau einmal sauber startet
+        void btn.offsetWidth;
+        btn.classList.add('blink-once');
+      }
+
+      function buildCompareItem(title, oursContent, othersContent) {
+        return el('div', { className: 'privacy-compare-item' }, [
+          el('div', { className: 'privacy-compare-title', text: title }),
+          el('div', { className: 'privacy-compare' }, [
+            el('div', { className: 'privacy-box ours' }, [
+              el('span', { className: 'privacy-box-label', text: 'Auf dieser Website' }),
+              el('span', {}, oursContent)
+            ]),
+            el('div', { className: 'privacy-box others' }, [
+              el('span', { className: 'privacy-box-label', text: 'Bei vielen anderen Websites' }),
+              el('span', {}, othersContent)
+            ])
+          ])
+        ]);
+      }
+
+      function renderPrivacyModalContent() {
+        const activeRoom = (state.view === 'student' && state.studentState && state.studentState.room)
+          || (state.view === 'teacher' && state.teacherDashboard && state.teacherDashboard.room)
+          || null;
+        const expiryFormatted = activeRoom ? formatExpiryDate(activeRoom.expires_at) : null;
+
+        const liveBox = activeRoom
+          ? el('div', { className: 'privacy-live-box' }, [
+              el('strong', { text: `Aktueller Raum ${activeRoom.code}: ` }),
+              expiryFormatted
+                ? `Alle Daten dieses Raums (Teilnehmende, Skizzen, Merkmale, Gewichtungen) werden automatisch am ${expiryFormatted} endgültig aus allen Datenbank-Tabellen gelöscht (24 Stunden nach Raumerstellung).`
+                : 'Alle Daten dieses Raums werden automatisch 24 Stunden nach Raumerstellung endgültig aus allen Datenbank-Tabellen gelöscht.'
+            ])
+          : null;
+
+        return el('div', { className: 'privacy-body' }, [
+          el('div', { className: 'privacy-summary' }, [
+            el('strong', { text: 'Kurz gesagt – das passiert mit deinen Daten:' }),
+            el('ul', {}, [
+              el('li', { text: 'Kein Klarname, keine E-Mail, kein Konto, keine Kamera, kein Tracking.' }),
+              el('li', { text: 'Gespeichert werden nur dein frei gewählter Nickname, deine grobe Schwarz-Weiß-Skizze, 5 Zahlenwerte und deine Gewichte.' }),
+              el('li', { text: 'Genau 24 Stunden nach Erstellung eines Raums leert die Datenbank alle Tabellen dieses Raums automatisch.' })
+            ])
+          ]),
+
+          liveBox,
+
+          el('p', {
+            className: 'muted',
+            style: 'margin: 0; font-size: 0.84rem;',
+            text: 'Tipp: Unterstrichene Fachbegriffe zeigen beim Antippen oder Darüberfahren eine kurze Erklärung.'
+          }),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', { text: '1. Verantwortliche Stelle & Zweck' }),
+            el('p', {
+              text: `Diese Webapp ist ein reines Unterrichtsprojekt für Informatik Klasse 10 („Wir sind das Tiefe Neuronale Netz“). Es gibt keine Werbung, keinen Verkauf von Daten und keine kommerzielle Nutzung. Verantwortlich: ${PRIVACY_CONFIG.responsibleName}${PRIVACY_CONFIG.responsibleContact ? ' (' + PRIVACY_CONFIG.responsibleContact + ')' : ''}.`
+            })
+          ]),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', { text: '2. Welche Daten wir nutzen – im direkten Vergleich' }),
+            el('div', { className: 'privacy-compare-list' }, [
+              buildCompareItem(
+                'Raumcode & Nickname',
+                'Du wählst einen beliebigen Spitznamen (z. B. „Pixel42“). Es werden weder dein echter Name noch E-Mail, Telefonnummer oder Geburtsdatum gespeichert.',
+                'Viele Apps verlangen ein Benutzerkonto mit E-Mail, echtem Namen oder Handynummer und verknüpfen diese Daten dauerhaft.'
+              ),
+              buildCompareItem(
+                'Kanten-Skizze (Schicht 1)',
+                [
+                  'Deine Zeichnung wird als kleines Schwarz-Weiß-Bild (240×240 px) gespeichert – ohne Hintergrundfoto, ohne Kamera-Zugriff und ohne ',
+                  term('Metadaten', GLOSSARY.metadaten),
+                  '. Sie wird anonym an genau eine andere Person in der Klasse weitergeleitet.'
+                ],
+                [
+                  'Bei kostenlosen Online-Tools werden hochgeladene Bilder manchmal monatelang gespeichert, auf fremden Servern analysiert oder sogar zum ',
+                  term('KI-Training', GLOSSARY.kiTraining),
+                  ' genutzt.'
+                ]
+              ),
+              buildCompareItem(
+                '5 Zahlenwerte & Gewichte (Schicht 2 & 3)',
+                'Gespeichert werden nur deine 5 Bewertungszahlen (0–3) und die eingestellten Gewichte (-2 bis +2), um das Klassenergebnis am Beamer zu zeigen.',
+                'Viele Plattformen bauen aus Klicks und Eingaben langfristige Interessenprofile, um personalisierte Werbung auszuspielen.'
+              ),
+              buildCompareItem(
+                'Sitzungsschutz & Lehrkraft-PIN',
+                [
+                  'Damit dein iPad nach einem Neuladen nicht rausfliegt, liegt im Browser ein zufälliges ',
+                  term('Sitzungs-Token', GLOSSARY.token),
+                  ' (',
+                  term('localStorage / sessionStorage', GLOSSARY.browserStorage),
+                  '). Auf dem Server wird dieses Token nur als ',
+                  term('SHA-256-Hash', GLOSSARY.sha256),
+                  ' gespeichert, die Lehrkraft-PIN sogar mit ',
+                  term('bcrypt', GLOSSARY.bcrypt),
+                  '. Selbst mit Datenbankzugriff sieht niemand die echte PIN im Klartext.'
+                ],
+                [
+                  'Manche Websites setzen Werbe-',
+                  term('Cookies', GLOSSARY.cookies),
+                  ' oder ',
+                  term('Tracking-IDs', GLOSSARY.trackingIds),
+                  ', die dich über viele verschiedene Websites hinweg wiedererkennen.'
+                ]
+              ),
+              buildCompareItem(
+                'Zeitstempel & automatische Löschung',
+                'Die Zeitpunkte „erstellt am“ und „zuletzt gesehen“ dienen ausschließlich dazu, im Unterricht anzuzeigen, wer im Raum ist – und den Raum 24 Stunden nach Erstellung samt aller Inhalte automatisch zu löschen.',
+                'Auf vielen Plattformen bleiben Inhalte und Logs jahrelang gespeichert, selbst wenn man das Konto nicht mehr benutzt.'
+              )
+            ])
+          ]),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', { text: '3. Wohin funkt dein Gerät wirklich? (Selbst nachprüfbar!)' }),
+            el('p', {}, [
+              'Dein Browser kontaktiert ausschließlich zwei Stellen: (1) den Auslieferungsserver dieser statischen Seite (z. B. GitHub Pages, wo technisch kurz die ',
+              term('IP-Adresse', GLOSSARY.ipAdresse),
+              ' zur Auslieferung benötigt wird) und (2) die zugehörige Supabase-Datenbank (*.supabase.co, Region: ',
+              el('strong', { text: PRIVACY_CONFIG.supabaseRegion }),
+              ').'
+            ]),
+            el('p', {}, [
+              'Es gibt 0 ',
+              term('Drittanbieter', GLOSSARY.drittanbieter),
+              ': keine ',
+              term('Google Fonts', GLOSSARY.googleFonts),
+              ', keine ',
+              term('Analytics', GLOSSARY.analytics),
+              '-Skripte, keine ',
+              term('Werbe-Pixel', GLOSSARY.werbePixel),
+              ', keine Social-Media-Buttons und keine externen Bild- oder Icon-Server. Probier es selbst aus: Drücke F12 → „Netzwerk“ (Network) und lade die Seite neu – du siehst jede einzelne Anfrage.'
+            ])
+          ]),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', { text: '4. Technische Schutzmaßnahmen & Informationsbarriere' }),
+            el('p', {}, [
+              'Die Kommunikation erfolgt verschlüsselt über ',
+              term('HTTPS', GLOSSARY.https),
+              '. In der Datenbank ist ',
+              term('Row Level Security (RLS)', GLOSSARY.rls),
+              ' aktiv: Kein Browser darf direkt in Tabellen lesen oder schreiben. Alle Aktionen laufen über geprüfte Server-Funktionen (',
+              term('RPC', GLOSSARY.rpc),
+              '). So bleibt auch die Informationsbarriere zwischen Schicht 1, 2 und 3 technisch abgesichert – selbst in den Entwickler-Werkzeugen.'
+            ])
+          ]),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', {}, ['5. Speicherdauer, Löschung & deine Rechte (', term('DSGVO', GLOSSARY.dsgvo), ')']),
+            el('p', {}, [
+              'Alle Datenbank-Tabellen eines Raums (rooms, participants, pipelines) sind per ',
+              term('Kaskaden-Löschung', GLOSSARY.kaskade),
+              ' gekoppelt. 24 Stunden nach Erstellung wird der Raum automatisch entfernt – sämtliche Daten verschwinden dabei restlos. Bei Bedarf entfernt die Lehrkraft einzelne Nicknames sofort aus der Lobby.'
+            ]),
+            el('p', {}, [
+              'Nach der ',
+              term('DSGVO', GLOSSARY.dsgvo),
+              ' hast du Rechte auf Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch (Art. 15–21 DSGVO). Da keine E-Mail und kein Klarname erhoben werden, lassen sich im Browser gespeicherte Sitzungsdaten hier direkt lokal löschen:'
+            ]),
+            el('div', { className: 'row-wrap', style: 'margin-top: 8px;' }, [
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm btn-danger',
+                text: 'Lokale Sitzungsdaten jetzt löschen',
+                onClick: () => {
+                  hideTermTooltip();
+                  stopPolling();
+                  clearStudentSession();
+                  clearTeacherSession();
+                  state.studentSession = null;
+                  state.studentState = null;
+                  state.teacherSession = null;
+                  state.teacherDashboard = null;
+                  state.view = 'landing';
+                  state.privacyOpen = false;
+                  showToast('Alle lokal gespeicherten Sitzungsdaten wurden gelöscht.');
+                  render();
+                }
+              })
+            ])
+          ]),
+
+          el('div', { className: 'privacy-section' }, [
+            el('h3', { text: '6. Datenverarbeitungsvertrag von Supabase' }),
+            el('div', { className: 'privacy-dpa-box' }, [
+              el('p', { style: 'margin: 0;' }, [
+                'Die rechtlichen Bedingungen zur Auftragsverarbeitung (',
+                term('Data Processing Addendum', GLOSSARY.dpa),
+                ') stellt Supabase direkt auf der eigenen Website bereit:'
+              ]),
+              el('a', {
+                href: PRIVACY_CONFIG.supabaseDpaUrl,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                referrerpolicy: 'no-referrer',
+                className: 'btn btn-sm',
+                style: 'text-decoration: none;',
+                text: 'Supabase Data Processing Addendum öffnen ↗'
+              })
+            ])
+          ])
+        ]);
+      }
+
+      /* ---------------- MODAL (Beamer-Diskussion & Datenschutz) ---------------- */
       function renderModal() {
+        hideTermTooltip();
         const root = document.getElementById('modal-root');
         root.textContent = '';
+
+        if (state.privacyOpen) {
+          const panel = el('div', { className: 'modal-panel' }, [
+            el('div', { className: 'card-header' }, [
+              el('div', {}, [
+                el('div', { className: 'eyebrow', text: 'Datenschutzerklärung & Transparenzbericht' }),
+                el('h2', { id: 'privacy-modal-title', text: 'So geht diese Website mit Daten um' })
+              ]),
+              el('button', {
+                type: 'button',
+                className: 'btn btn-sm',
+                text: 'Schließen',
+                onClick: () => { state.privacyOpen = false; renderModal(); }
+              })
+            ]),
+            renderPrivacyModalContent()
+          ]);
+          panel.addEventListener('scroll', hideTermTooltip, { passive: true });
+          panel.addEventListener('click', (e) => {
+            if (!e.target.closest('.term-tip')) hideTermTooltip();
+          });
+
+          const backdrop = el('div', {
+            className: 'modal-backdrop',
+            role: 'dialog',
+            'aria-modal': 'true',
+            'aria-labelledby': 'privacy-modal-title',
+            onClick: (e) => {
+              if (e.target === backdrop) {
+                state.privacyOpen = false;
+                renderModal();
+              }
+            }
+          }, [panel]);
+          root.appendChild(backdrop);
+          return;
+        }
+
         if (!state.modalChain) return;
 
         const c = state.modalChain;
@@ -3511,15 +4311,28 @@
         } else if (state.view === 'teacher') {
           app.appendChild(renderTeacherView());
         }
+        updatePrivacyTabBlink();
         renderModal();
       }
 
       /* ---------------- BOOT ---------------- */
       document.getElementById('brand-btn').addEventListener('click', leaveToHome);
+      document.getElementById('privacy-tab-btn').addEventListener('click', () => {
+        state.privacyOpen = true;
+        renderModal();
+      });
+      window.addEventListener('resize', hideTermTooltip, { passive: true });
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && state.modalChain) {
-          state.modalChain = null;
-          renderModal();
+        if (e.key === 'Escape') {
+          if (tooltipEl) {
+            hideTermTooltip();
+          } else if (state.privacyOpen) {
+            state.privacyOpen = false;
+            renderModal();
+          } else if (state.modalChain) {
+            state.modalChain = null;
+            renderModal();
+          }
         }
       });
 

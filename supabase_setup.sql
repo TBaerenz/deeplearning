@@ -42,6 +42,9 @@ create table if not exists public.rooms (
   updated_at timestamptz not null default now()
 );
 
+create index if not exists idx_rooms_created_at
+  on public.rooms (created_at);
+
 create table if not exists public.participants (
   id uuid primary key default gen_random_uuid(),
   room_id uuid not null references public.rooms(id) on delete cascade,
@@ -134,10 +137,33 @@ language sql
 immutable
 as $$
   select '{
-    "cat": [2, 2, 1, -1, -2],
-    "dog": [-1, 1, 2, 1, -2],
-    "car": [-2, -1, -2, 2, 2]
+    "cat": [2, 1, 1, -1, -2],
+    "dog": [-1, 1, 2, 1, -1],
+    "car": [-2, 1, -2, 2, 2]
   }'::jsonb;
+$$;
+
+-- Automatische Bereinigung: Räume (und per ON DELETE CASCADE alle zugehörigen
+-- Teilnehmenden und Pipelines) 24 Stunden nach Erstellung endgültig löschen.
+create or replace function public._purge_expired_rooms()
+returns integer
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_deleted integer := 0;
+begin
+  if exists (
+    select 1 from public.rooms
+     where created_at < now() - interval '24 hours'
+  ) then
+    delete from public.rooms
+     where created_at < now() - interval '24 hours';
+    get diagnostics v_deleted = row_count;
+  end if;
+  return v_deleted;
+end;
 $$;
 
 create or replace function public._image_true_label(p_image_key text)
@@ -184,9 +210,10 @@ declare
   v_code text := public._normalize_code(p_code);
   v_room public.rooms;
 begin
+  perform public._purge_expired_rooms();
   select * into v_room from public.rooms where code = v_code;
   if not found then
-    raise exception 'Raum nicht gefunden.' using errcode = 'P0002';
+    raise exception 'Raum nicht gefunden oder bereits nach 24 Stunden automatisch gelöscht.' using errcode = 'P0002';
   end if;
   if p_pin is null or length(trim(p_pin)) = 0
      or crypt(trim(p_pin), v_room.teacher_pin_hash) <> v_room.teacher_pin_hash then
@@ -212,9 +239,10 @@ declare
   v_room_id uuid;
   v_token_hash text;
 begin
+  perform public._purge_expired_rooms();
   select id into v_room_id from public.rooms where code = v_code;
   if not found then
-    raise exception 'Raum nicht gefunden.' using errcode = 'P0002';
+    raise exception 'Raum nicht gefunden oder bereits nach 24 Stunden automatisch gelöscht.' using errcode = 'P0002';
   end if;
   select id, session_token_hash into out_participant_id, v_token_hash
     from public.participants
@@ -535,6 +563,7 @@ $$;
 revoke all on function public._normalize_code(text) from public, anon, authenticated;
 revoke all on function public._hash_token(text) from public, anon, authenticated;
 revoke all on function public._default_weights() from public, anon, authenticated;
+revoke all on function public._purge_expired_rooms() from public, anon, authenticated;
 revoke all on function public._image_true_label(text) from public, anon, authenticated;
 revoke all on function public._compute_dot(jsonb, jsonb) from public, anon, authenticated;
 revoke all on function public._verify_teacher(text, text) from public, anon, authenticated;
@@ -563,6 +592,7 @@ declare
   v_code text := public._normalize_code(p_code);
   v_room public.rooms;
 begin
+  perform public._purge_expired_rooms();
   if length(v_code) < 3 or length(v_code) > 16 then
     raise exception 'Der Raumcode muss 3 bis 16 Zeichen lang sein (A-Z, 0-9, -, _).';
   end if;
@@ -596,7 +626,9 @@ begin
     'round_number', v_room.round_number,
     'image_set', v_room.image_set,
     'mode', v_room.mode,
-    'auto_advance', v_room.auto_advance
+    'auto_advance', v_room.auto_advance,
+    'created_at', v_room.created_at,
+    'expires_at', v_room.created_at + interval '24 hours'
   );
 end;
 $$;
@@ -712,7 +744,9 @@ begin
       'round_number', v_room.round_number,
       'image_set', v_room.image_set,
       'mode', v_room.mode,
-      'auto_advance', v_room.auto_advance
+      'auto_advance', v_room.auto_advance,
+      'created_at', v_room.created_at,
+      'expires_at', v_room.created_at + interval '24 hours'
     ),
     'participants', v_participants,
     'progress', jsonb_build_object(
@@ -768,7 +802,9 @@ begin
     'round_number', v_room.round_number,
     'image_set', v_room.image_set,
     'mode', v_room.mode,
-    'auto_advance', v_room.auto_advance
+    'auto_advance', v_room.auto_advance,
+    'created_at', v_room.created_at,
+    'expires_at', v_room.created_at + interval '24 hours'
   );
 end;
 $$;
@@ -944,9 +980,10 @@ declare
   v_part public.participants;
   v_token text;
 begin
+  perform public._purge_expired_rooms();
   select * into v_room from public.rooms where code = v_code;
   if not found then
-    raise exception 'Raumcode nicht gefunden. Bitte Schreibweise prüfen.';
+    raise exception 'Raumcode nicht gefunden oder bereits nach 24 Stunden automatisch gelöscht.';
   end if;
 
   -- Versuch: Bestehende Sitzung (Reload auf iPad) wiederherstellen
@@ -1146,7 +1183,9 @@ begin
       'round_number', v_room.round_number,
       'image_set', v_room.image_set,
       'mode', v_room.mode,
-      'auto_advance', v_room.auto_advance
+      'auto_advance', v_room.auto_advance,
+      'created_at', v_room.created_at,
+      'expires_at', v_room.created_at + interval '24 hours'
     ),
     'participant', jsonb_build_object(
       'id', v_part.id,
@@ -1390,3 +1429,31 @@ grant execute on function public.get_student_state(text, uuid, text) to anon, au
 grant execute on function public.submit_layer1(text, uuid, text, text, text) to anon, authenticated;
 grant execute on function public.submit_layer2(text, uuid, text, jsonb) to anon, authenticated;
 grant execute on function public.submit_layer3(text, uuid, text, jsonb) to anon, authenticated;
+
+-- ---------------------------------------------------------------------
+-- 7. Hintergrund-Aufräumen nach 24 Stunden (optional via pg_cron)
+-- ---------------------------------------------------------------------
+-- Hinweis: Auch ohne pg_cron löscht public._purge_expired_rooms() jeden
+-- Raum samt Teilnehmenden und Pipelines zuverlässig, sobald 24 Stunden
+-- nach Erstellung vergangen sind und die App aufgerufen wird.
+-- Wenn in Supabase unter "Database -> Extensions" die Erweiterung
+-- "pg_cron" aktiviert ist, richtet dieser Block zusätzlich einen
+-- stündlichen Aufräum-Job direkt in der Datenbank ein:
+do $$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    perform cron.unschedule('deeplearning-purge-expired-rooms')
+      where exists (
+        select 1 from cron.job where jobname = 'deeplearning-purge-expired-rooms'
+      );
+    perform cron.schedule(
+      'deeplearning-purge-expired-rooms',
+      '15 * * * *',
+      $cmd$select public._purge_expired_rooms();$cmd$
+    );
+  end if;
+exception
+  when others then
+    null;
+end;
+$$;
