@@ -1272,26 +1272,29 @@
       'use strict';
 
       /* =====================================================================
-       * KONFIGURATION (Supabase)
-       * Trage hier nach dem Ausführen von supabase_setup.sql die Daten aus
-       * Supabase -> Project Settings -> API ein.
-       *
-       * Bleiben beide Felder leer, startet automatisch der lokale
-       * Offline-/Demo-Testmodus mit 2 virtuellen Mitschülern (Lina & Ben),
-       * damit du die App ohne Server direkt im Browser testen kannst.
+       * FINALE SUPABASE-KONFIGURATION
+       * 1. supabase_setup.sql im Supabase SQL-Editor ausführen.
+       * 2. Project Settings -> API -> "Project URL" und "anon public key"
+       *    (oder "publishable key") hier eintragen:
        * =================================================================== */
-      const SUPABASE_URL = '';
-      const SUPABASE_ANON_KEY = '';
+      const SUPABASE_URL = 'https://wtulrnlraihdcjlilzhq.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_3N-uJZwu1WhnS8I8EdxeiQ_JYeV-bct';
 
       const POLL_INTERVAL_MS = 1500;
-      const DEMO_DB_KEY = 'dl_demo_db_v1';
       const STUDENT_SESSION_KEY = 'dl_student_session_v1';
       const TEACHER_SESSION_KEY = 'dl_teacher_session_v1';
 
-      const IS_DEMO_MODE = !(
-        SUPABASE_URL.trim().startsWith('https://') &&
-        SUPABASE_ANON_KEY.trim().length > 20
-      );
+      const SUPABASE_CONFIG = (function () {
+        const cleanUrl = SUPABASE_URL.trim().replace(/\/+$/, '').replace(/\/rest\/v1$/i, '');
+        const cleanKey = SUPABASE_ANON_KEY.trim();
+        const urlOk = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cleanUrl);
+        const keyOk = cleanKey.length > 20;
+        return {
+          url: cleanUrl,
+          key: cleanKey,
+          isConfigured: urlOk && keyOk
+        };
+      })();
 
       /* =====================================================================
        * FACHLICHE KONSTANTEN (Merkmale, Klassen, Standard-Gewichte)
@@ -1768,654 +1771,68 @@
       }
 
       /* =====================================================================
-       * PROZEDURALE SKIZZEN FÜR VIRTUELLE DEMO-MITSCHÜLER (Lina & Ben)
+       * SUPABASE REST-/RPC-KOMMUNIKATION (native fetch(), keine externen CDNs)
        * =================================================================== */
-      function generateDemoSketch(imageKey) {
-        const c = document.createElement('canvas');
-        c.width = 240;
-        c.height = 240;
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, 240, 240);
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 10;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
+      function formatSupabaseError(status, data, fnName) {
+        const code = data && (data.code || '');
+        const rawMsg = (data && (data.message || data.error_description || data.hint)) || '';
 
-        if (imageKey === 'cat_std' || imageKey === 'cat_front' || imageKey === 'cat_comic_tricky') {
-          ctx.beginPath();
-          ctx.arc(120, 88, 36, 0, Math.PI * 2);
-          ctx.stroke();
-          // Spitze Ohren
-          ctx.beginPath();
-          ctx.moveTo(86, 70); ctx.lineTo(74, 24); ctx.lineTo(108, 54);
-          ctx.moveTo(154, 70); ctx.lineTo(166, 24); ctx.lineTo(132, 54);
-          ctx.stroke();
-          // Körper & Beine
-          ctx.beginPath();
-          ctx.ellipse(120, 156, 38, 38, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(98, 166); ctx.lineTo(98, 206);
-          ctx.moveTo(142, 166); ctx.lineTo(142, 206);
-          ctx.stroke();
-        } else if (imageKey === 'dog_std') {
-          ctx.beginPath();
-          ctx.arc(78, 88, 30, 0, Math.PI * 2);
-          ctx.stroke();
-          // Schlappohren
-          ctx.beginPath();
-          ctx.moveTo(98, 72); ctx.quadraticCurveTo(118, 110, 96, 134);
-          ctx.stroke();
-          // Körper + 4 Beine
-          ctx.strokeRect(86, 112, 92, 46);
-          ctx.beginPath();
-          ctx.moveTo(94, 158); ctx.lineTo(94, 204);
-          ctx.moveTo(118, 158); ctx.lineTo(118, 204);
-          ctx.moveTo(150, 158); ctx.lineTo(150, 204);
-          ctx.moveTo(170, 158); ctx.lineTo(170, 204);
-          ctx.stroke();
-        } else if (imageKey === 'husky_tricky') {
-          ctx.beginPath();
-          ctx.arc(78, 86, 28, 0, Math.PI * 2);
-          ctx.stroke();
-          // Auffällig spitze Ohren!
-          ctx.beginPath();
-          ctx.moveTo(60, 62); ctx.lineTo(54, 16); ctx.lineTo(82, 52);
-          ctx.moveTo(84, 56); ctx.lineTo(94, 18); ctx.lineTo(106, 62);
-          ctx.stroke();
-          ctx.strokeRect(82, 110, 96, 44);
-          ctx.beginPath();
-          ctx.moveTo(92, 154); ctx.lineTo(92, 202);
-          ctx.moveTo(116, 154); ctx.lineTo(116, 202);
-          ctx.moveTo(152, 154); ctx.lineTo(152, 202);
-          ctx.moveTo(172, 154); ctx.lineTo(172, 202);
-          ctx.stroke();
-        } else if (imageKey === 'cat_box_tricky') {
-          // Großer Karton + kleiner flacher Kopf ohne Ohren
-          ctx.strokeRect(36, 98, 168, 102);
-          ctx.beginPath();
-          ctx.arc(120, 98, 26, Math.PI, 0);
-          ctx.stroke();
-        } else {
-          // Auto / Lieferwagen
-          const topY = imageKey === 'van_std' ? 68 : 114;
-          ctx.strokeRect(28, topY, 184, 162 - topY);
-          if (imageKey === 'car_std') {
-            ctx.beginPath();
-            ctx.moveTo(62, 114); ctx.lineTo(86, 78); ctx.lineTo(154, 78); ctx.lineTo(178, 114);
-            ctx.stroke();
-          }
-          ctx.beginPath();
-          ctx.arc(72, 164, 22, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(168, 164, 22, 0, Math.PI * 2);
-          ctx.stroke();
+        if (code === 'PGRST202' || /could not find the function/i.test(rawMsg)) {
+          return `Supabase-Funktion „${fnName}“ wurde nicht gefunden. Bitte zuerst supabase_setup.sql vollständig im Supabase SQL-Editor ausführen.`;
         }
-
-        return c.toDataURL('image/png');
+        if (status === 401 || status === 403 || code === '42501') {
+          if (/pin/i.test(rawMsg)) return 'Lehrkraft-PIN ist falsch.';
+          if (/sitzung/i.test(rawMsg)) return 'Ungültige Sitzung. Bitte erneut beitreten.';
+          return 'Supabase-Zugriff abgelehnt. Bitte SUPABASE_ANON_KEY und RLS/Grants aus supabase_setup.sql prüfen.';
+        }
+        if (code === 'P0002' || /raum(code)? nicht gefunden/i.test(rawMsg)) {
+          return fnName.startsWith('teacher_')
+            ? 'Raumcode nicht gefunden. Bitte zuerst über „Neuen Raum anlegen“ erstellen.'
+            : 'Raumcode nicht gefunden. Bitte Schreibweise am Beamer prüfen oder Lehrkraft fragen.';
+        }
+        if (rawMsg) return rawMsg;
+        return `Supabase-Verbindungsfehler (HTTP ${status}).`;
       }
 
-      /* =====================================================================
-       * BACKEND-ABSTRACTION: SUPABASE REST/RPC vs. OFFLINE-/DEMO-MODUS
-       * =================================================================== */
       async function supabaseRpc(fnName, params) {
-        const base = SUPABASE_URL.trim().replace(/\/+$/, '');
-        const res = await fetch(`${base}/rest/v1/rpc/${fnName}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': SUPABASE_ANON_KEY.trim(),
-            'Authorization': `Bearer ${SUPABASE_ANON_KEY.trim()}`
-          },
-          body: JSON.stringify(params || {})
-        });
+        if (!SUPABASE_CONFIG.isConfigured) {
+          throw new Error('Supabase ist noch nicht konfiguriert. Bitte SUPABASE_URL und SUPABASE_ANON_KEY oben in index.html eintragen.');
+        }
+
+        const headers = {
+          'Content-Type': 'application/json',
+          'apikey': SUPABASE_CONFIG.key
+        };
+        // Legacy-JWT (anon key) als Bearer mitsenden; neue sb_publishable_-Keys funktionieren direkt über apikey
+        if (SUPABASE_CONFIG.key.startsWith('eyJ')) {
+          headers['Authorization'] = `Bearer ${SUPABASE_CONFIG.key}`;
+        }
+
+        let res;
+        try {
+          res = await fetch(`${SUPABASE_CONFIG.url}/rest/v1/rpc/${fnName}`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify(params || {})
+          });
+        } catch (_) {
+          throw new Error('Supabase ist nicht erreichbar. Bitte SUPABASE_URL und Internet-/Schul-WLAN-Verbindung prüfen.');
+        }
+
         const text = await res.text();
         let data = null;
         try { data = text ? JSON.parse(text) : null; } catch (_) {}
+
         if (!res.ok) {
-          const msg = (data && (data.message || data.error_description || data.hint)) ||
-            `Verbindungsfehler (${res.status}).`;
-          throw new Error(msg);
+          const err = new Error(formatSupabaseError(res.status, data, fnName));
+          err.code = data && data.code ? data.code : '';
+          err.status = res.status;
+          throw err;
         }
         return data;
       }
 
-      function loadDemoDb() {
-        try {
-          const raw = localStorage.getItem(DEMO_DB_KEY);
-          if (raw) return JSON.parse(raw);
-        } catch (_) {}
-        return { rooms: {} };
-      }
-
-      function saveDemoDb(db) {
-        try { localStorage.setItem(DEMO_DB_KEY, JSON.stringify(db)); } catch (_) {}
-      }
-
-      function ensureDemoBots(room) {
-        const botNames = ['Lina (Demo)', 'Ben (Demo)'];
-        for (const name of botNames) {
-          if (!room.participants.some((p) => p.isBot && p.nickname === name)) {
-            room.participants.push({
-              id: 'bot-' + name.toLowerCase().replace(/[^a-z]/g, ''),
-              nickname: name,
-              session_token: 'bot-token',
-              isBot: true,
-              last_seen_at: Date.now()
-            });
-          }
-        }
-      }
-
-      function shuffleCopy(arr) {
-        const out = arr.slice();
-        for (let i = out.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = out[i];
-          out[i] = out[j];
-          out[j] = tmp;
-        }
-        return out;
-      }
-
-      function demoAssignLayer2(room) {
-        const submitted = room.pipelines.filter(
-          (pl) => pl.round_number === room.round_number && pl.layer1_submitted_at
-        );
-        if (submitted.length === 0) return 0;
-        const shuffled = shuffleCopy(submitted);
-        const owners = shuffled.map((p) => p.layer1_participant_id);
-        shuffled.forEach((pl, i) => {
-          pl.layer2_participant_id = owners.length === 1 ? owners[0] : owners[(i + 1) % owners.length];
-        });
-        return shuffled.length;
-      }
-
-      function demoAssignLayer3(room) {
-        const submitted = room.pipelines.filter(
-          (pl) => pl.round_number === room.round_number && pl.layer2_submitted_at
-        );
-        if (submitted.length === 0) return 0;
-        const shuffled = shuffleCopy(submitted);
-        const n = shuffled.length;
-        const pool = shuffled.map((p) => p.layer2_participant_id || p.layer1_participant_id);
-        let targets = null;
-
-        if (n >= 3) {
-          for (let attempt = 0; attempt < 80; attempt++) {
-            const cand = shuffleCopy(pool);
-            if (cand.every((id, i) => id !== shuffled[i].layer1_participant_id && id !== shuffled[i].layer2_participant_id)) {
-              targets = cand;
-              break;
-            }
-          }
-          if (!targets) {
-            for (let off = 1; off < n; off++) {
-              const cand = pool.map((_, i) => pool[(i + off) % n]);
-              if (cand.every((id, i) => id !== shuffled[i].layer1_participant_id && id !== shuffled[i].layer2_participant_id)) {
-                targets = cand;
-                break;
-              }
-            }
-          }
-        }
-        if (!targets) {
-          targets = pool.map((_, i) => pool[(i + 1) % n]);
-        }
-        shuffled.forEach((pl, i) => {
-          pl.layer3_participant_id = targets[i];
-        });
-        return n;
-      }
-
-      function demoBotStep(room, force) {
-        const now = Date.now();
-        const bots = new Set(room.participants.filter((p) => p.isBot).map((p) => p.id));
-        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
-        let changed = false;
-
-        if (room.phase === 'layer1') {
-          for (const pl of roundPipes) {
-            if (bots.has(pl.layer1_participant_id) && !pl.layer1_submitted_at) {
-              if (force || now - room.phase_started_at > 1800) {
-                pl.layer1_sketch = generateDemoSketch(pl.image_key);
-                pl.layer1_mode = 'canvas';
-                pl.layer1_submitted_at = now;
-                changed = true;
-              }
-            }
-          }
-          if (room.auto_advance && roundPipes.length > 0 && roundPipes.every((pl) => pl.layer1_submitted_at)) {
-            demoAssignLayer2(room);
-            room.phase = 'layer2';
-            room.phase_started_at = now;
-            changed = true;
-          }
-        } else if (room.phase === 'layer2') {
-          for (const pl of roundPipes) {
-            if (bots.has(pl.layer2_participant_id) && !pl.layer2_submitted_at) {
-              if (force || now - room.phase_started_at > 1800) {
-                const img = IMAGE_POOL[pl.image_key];
-                pl.layer2_features = img ? img.demoFeatures.slice() : [1, 1, 1, 1, 0];
-                pl.layer2_submitted_at = now;
-                changed = true;
-              }
-            }
-          }
-          const assigned = roundPipes.filter((pl) => pl.layer2_participant_id);
-          if (room.auto_advance && assigned.length > 0 && assigned.every((pl) => pl.layer2_submitted_at)) {
-            demoAssignLayer3(room);
-            room.phase = 'layer3';
-            room.phase_started_at = now;
-            changed = true;
-          }
-        } else if (room.phase === 'layer3') {
-          for (const pl of roundPipes) {
-            if (bots.has(pl.layer3_participant_id) && !pl.layer3_submitted_at) {
-              if (force || now - room.phase_started_at > 1800) {
-                const weights = cloneWeights(DEFAULT_WEIGHTS);
-                const calc = computeLayer3Math(pl.layer2_features, weights);
-                pl.layer3_weights = weights;
-                pl.layer3_scores = calc.scores;
-                pl.layer3_prediction = calc.winner;
-                pl.layer3_submitted_at = now;
-                changed = true;
-              }
-            }
-          }
-          const assigned = roundPipes.filter((pl) => pl.layer3_participant_id);
-          if (room.auto_advance && assigned.length > 0 && assigned.every((pl) => pl.layer3_submitted_at)) {
-            room.phase = 'reveal';
-            room.phase_started_at = now;
-            changed = true;
-          }
-        }
-        return changed;
-      }
-
-      function demoBuildTeacherDashboard(room) {
-        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
-        const nameMap = Object.fromEntries(room.participants.map((p) => [p.id, p.nickname]));
-        const participants = room.participants.map((p) => ({
-          id: p.id,
-          nickname: p.nickname,
-          online: true,
-          isBot: Boolean(p.isBot),
-          l1_assigned: roundPipes.some((pl) => pl.layer1_participant_id === p.id),
-          l1_done: roundPipes.some((pl) => pl.layer1_participant_id === p.id && pl.layer1_submitted_at),
-          l2_assigned: roundPipes.some((pl) => pl.layer2_participant_id === p.id),
-          l2_done: roundPipes.some((pl) => pl.layer2_participant_id === p.id && pl.layer2_submitted_at),
-          l3_assigned: roundPipes.some((pl) => pl.layer3_participant_id === p.id),
-          l3_done: roundPipes.some((pl) => pl.layer3_participant_id === p.id && pl.layer3_submitted_at)
-        }));
-
-        const chains = room.phase === 'reveal'
-          ? roundPipes
-              .map((pl) => ({
-                id: pl.id,
-                image_key: pl.image_key,
-                true_label: pl.true_label,
-                l1_nickname: nameMap[pl.layer1_participant_id] || '?',
-                layer1_sketch: pl.layer1_sketch,
-                layer1_mode: pl.layer1_mode,
-                l2_nickname: nameMap[pl.layer2_participant_id] || '?',
-                layer2_features: pl.layer2_features,
-                l3_nickname: nameMap[pl.layer3_participant_id] || '?',
-                layer3_weights: pl.layer3_weights,
-                layer3_scores: pl.layer3_scores,
-                layer3_prediction: pl.layer3_prediction,
-                correct: Boolean(pl.layer3_prediction && pl.layer3_prediction === pl.true_label)
-              }))
-              .sort((a, b) => Number(a.correct) - Number(b.correct))
-          : [];
-
-        return {
-          room: {
-            code: room.code,
-            phase: room.phase,
-            round_number: room.round_number,
-            image_set: room.image_set,
-            mode: room.mode,
-            auto_advance: room.auto_advance
-          },
-          participants,
-          progress: {
-            l1_total: roundPipes.length,
-            l1_done: roundPipes.filter((pl) => pl.layer1_submitted_at).length,
-            l2_total: roundPipes.filter((pl) => pl.layer2_participant_id).length,
-            l2_done: roundPipes.filter((pl) => pl.layer2_submitted_at).length,
-            l3_total: roundPipes.filter((pl) => pl.layer3_participant_id).length,
-            l3_done: roundPipes.filter((pl) => pl.layer3_submitted_at).length,
-            evaluated: chains.filter((c) => c.layer3_prediction).length,
-            correct: chains.filter((c) => c.correct).length
-          },
-          chains
-        };
-      }
-
-      function demoBuildStudentState(room, part) {
-        const roundPipes = room.pipelines.filter((pl) => pl.round_number === room.round_number);
-        let task = null;
-        let phaseTotal = 0;
-        let phaseDone = 0;
-        let reveal = null;
-
-        if (room.phase === 'layer1') {
-          phaseTotal = roundPipes.length;
-          phaseDone = roundPipes.filter((pl) => pl.layer1_submitted_at).length;
-          const pl = roundPipes.find((p) => p.layer1_participant_id === part.id);
-          if (pl) {
-            task = {
-              pipeline_id: pl.id,
-              image_key: pl.image_key,
-              submitted: Boolean(pl.layer1_submitted_at),
-              layer1_mode: pl.layer1_mode
-            };
-          }
-        } else if (room.phase === 'layer2') {
-          const assigned = roundPipes.filter((pl) => pl.layer2_participant_id);
-          phaseTotal = assigned.length;
-          phaseDone = assigned.filter((pl) => pl.layer2_submitted_at).length;
-          const pl = roundPipes.find((p) => p.layer2_participant_id === part.id);
-          if (pl) {
-            task = {
-              pipeline_id: pl.id,
-              layer1_sketch: pl.layer1_sketch,
-              layer1_mode: pl.layer1_mode,
-              submitted: Boolean(pl.layer2_submitted_at),
-              submitted_features: pl.layer2_features
-            };
-          }
-        } else if (room.phase === 'layer3') {
-          const assigned = roundPipes.filter((pl) => pl.layer3_participant_id);
-          phaseTotal = assigned.length;
-          phaseDone = assigned.filter((pl) => pl.layer3_submitted_at).length;
-          const pl = roundPipes.find((p) => p.layer3_participant_id === part.id);
-          if (pl) {
-            task = {
-              pipeline_id: pl.id,
-              layer2_features: pl.layer2_features,
-              submitted: Boolean(pl.layer3_submitted_at),
-              submitted_prediction: pl.layer3_prediction,
-              submitted_weights: pl.layer3_weights,
-              submitted_scores: pl.layer3_scores
-            };
-          }
-        } else if (room.phase === 'reveal') {
-          const pack = (pl) => pl ? {
-            id: pl.id,
-            image_key: pl.image_key,
-            true_label: pl.true_label,
-            layer1_sketch: pl.layer1_sketch,
-            layer1_mode: pl.layer1_mode,
-            layer2_features: pl.layer2_features,
-            layer3_weights: pl.layer3_weights,
-            layer3_scores: pl.layer3_scores,
-            layer3_prediction: pl.layer3_prediction,
-            correct: Boolean(pl.layer3_prediction && pl.layer3_prediction === pl.true_label)
-          } : null;
-          reveal = {
-            evaluated_chain: pack(roundPipes.find((p) => p.layer3_participant_id === part.id)),
-            started_chain: pack(roundPipes.find((p) => p.layer1_participant_id === part.id))
-          };
-        }
-
-        return {
-          room: {
-            code: room.code,
-            phase: room.phase,
-            round_number: room.round_number,
-            image_set: room.image_set,
-            mode: room.mode,
-            auto_advance: room.auto_advance
-          },
-          participant: {
-            id: part.id,
-            nickname: part.nickname
-          },
-          counts: {
-            participants: room.participants.length,
-            phase_total: phaseTotal,
-            phase_done: phaseDone
-          },
-          task,
-          reveal
-        };
-      }
-
-      async function demoRpc(fnName, params) {
-        const db = loadDemoDb();
-        const code = normalizeCode(params.p_code);
-
-        if (fnName === 'create_room') {
-          if (code.length < 3) throw new Error('Der Raumcode muss mindestens 3 Zeichen haben.');
-          if (!params.p_pin || String(params.p_pin).trim().length < 4) {
-            throw new Error('Die Lehrkraft-PIN muss mindestens 4 Zeichen haben.');
-          }
-          if (db.rooms[code]) {
-            throw new Error('Dieser Raumcode existiert lokal bereits. Bitte öffnen oder anderen Code wählen.');
-          }
-          const room = {
-            code,
-            pin: String(params.p_pin).trim(),
-            phase: 'lobby',
-            round_number: 0,
-            image_set: params.p_image_set || 'standard',
-            mode: params.p_mode || 'inference',
-            auto_advance: Boolean(params.p_auto_advance),
-            phase_started_at: Date.now(),
-            participants: [],
-            pipelines: []
-          };
-          ensureDemoBots(room);
-          db.rooms[code] = room;
-          saveDemoDb(db);
-          return { code: room.code, phase: room.phase, round_number: room.round_number, image_set: room.image_set, mode: room.mode, auto_advance: room.auto_advance };
-        }
-
-        if (fnName === 'demo_complete_bots') {
-          const room = db.rooms[code];
-          if (!room) throw new Error('Raum nicht gefunden.');
-          demoBotStep(room, true);
-          saveDemoDb(db);
-          return demoBuildTeacherDashboard(room);
-        }
-
-        if (fnName === 'join_room') {
-          let room = db.rooms[code];
-          if (!room) {
-            // Im Demo-Modus darf ein Schüler den Raum direkt mit 2 Bots anlegen
-            room = {
-              code: code || 'INFO10',
-              pin: '1234',
-              phase: 'lobby',
-              round_number: 0,
-              image_set: 'standard',
-              mode: 'inference',
-              auto_advance: false,
-              phase_started_at: Date.now(),
-              participants: [],
-              pipelines: []
-            };
-            ensureDemoBots(room);
-            db.rooms[room.code] = room;
-          }
-          ensureDemoBots(room);
-          if (params.p_existing_participant_id) {
-            const existing = room.participants.find(
-              (p) => p.id === params.p_existing_participant_id && p.session_token === params.p_existing_token
-            );
-            if (existing) {
-              saveDemoDb(db);
-              return { room_code: room.code, participant_id: existing.id, nickname: existing.nickname, session_token: existing.session_token };
-            }
-          }
-          const nick = String(params.p_nickname || '').trim().slice(0, 32);
-          if (!nick) throw new Error('Bitte einen Nickname eingeben.');
-          const part = {
-            id: randomId(),
-            nickname: nick,
-            session_token: randomId(),
-            isBot: false,
-            last_seen_at: Date.now()
-          };
-          room.participants.push(part);
-          saveDemoDb(db);
-          return { room_code: room.code, participant_id: part.id, nickname: part.nickname, session_token: part.session_token };
-        }
-
-        const room = db.rooms[code];
-        if (!room) throw new Error('Raumcode nicht gefunden.');
-
-        const requireTeacher = () => {
-          if (String(params.p_pin || '').trim() !== room.pin) {
-            throw new Error('Lehrkraft-PIN ist falsch (Demo-Standard-PIN bei Auto-Raum: 1234).');
-          }
-        };
-
-        if (fnName === 'teacher_get_dashboard') {
-          requireTeacher();
-          if (demoBotStep(room, false)) saveDemoDb(db);
-          return demoBuildTeacherDashboard(room);
-        }
-
-        if (fnName === 'teacher_update_settings') {
-          requireTeacher();
-          if (params.p_image_set) room.image_set = params.p_image_set;
-          if (params.p_mode) room.mode = params.p_mode;
-          if (typeof params.p_auto_advance === 'boolean') room.auto_advance = params.p_auto_advance;
-          saveDemoDb(db);
-          return demoBuildTeacherDashboard(room).room;
-        }
-
-        if (fnName === 'teacher_start_round') {
-          requireTeacher();
-          ensureDemoBots(room);
-          room.round_number += 1;
-          room.phase = 'layer1';
-          room.image_set = params.p_image_set || room.image_set;
-          room.mode = params.p_mode || room.mode;
-          room.auto_advance = Boolean(params.p_auto_advance);
-          room.phase_started_at = Date.now();
-          const pool = room.image_set === 'standard'
-            ? ['cat_std', 'dog_std', 'car_std', 'cat_front', 'van_std']
-            : ['husky_tricky', 'cat_box_tricky', 'cat_comic_tricky'];
-          const parts = shuffleCopy(room.participants);
-          parts.forEach((p, idx) => {
-            const imgKey = pool[idx % pool.length];
-            room.pipelines.push({
-              id: randomId(),
-              room_id: room.code,
-              round_number: room.round_number,
-              image_key: imgKey,
-              true_label: IMAGE_POOL[imgKey].trueLabel,
-              layer1_participant_id: p.id,
-              layer1_sketch: null,
-              layer1_mode: null,
-              layer1_submitted_at: null,
-              layer2_participant_id: null,
-              layer2_features: null,
-              layer2_submitted_at: null,
-              layer3_participant_id: null,
-              layer3_weights: null,
-              layer3_scores: null,
-              layer3_prediction: null,
-              layer3_submitted_at: null
-            });
-          });
-          saveDemoDb(db);
-          return demoBuildTeacherDashboard(room);
-        }
-
-        if (fnName === 'teacher_advance_phase') {
-          requireTeacher();
-          const target = params.p_target_phase;
-          if (target === 'lobby') {
-            room.phase = 'lobby';
-          } else if (target === 'layer2') {
-            demoBotStep(room, true);
-            if (demoAssignLayer2(room) === 0) throw new Error('Noch keine Skizzen aus Phase 1 vorhanden.');
-            room.phase = 'layer2';
-          } else if (target === 'layer3') {
-            demoBotStep(room, true);
-            if (demoAssignLayer3(room) === 0) throw new Error('Noch keine Merkmale aus Phase 2 vorhanden.');
-            room.phase = 'layer3';
-          } else if (target === 'reveal') {
-            demoBotStep(room, true);
-            room.phase = 'reveal';
-          }
-          room.phase_started_at = Date.now();
-          saveDemoDb(db);
-          return demoBuildTeacherDashboard(room);
-        }
-
-        if (fnName === 'teacher_remove_participant') {
-          requireTeacher();
-          room.participants = room.participants.filter((p) => p.id !== params.p_participant_id);
-          saveDemoDb(db);
-          return demoBuildTeacherDashboard(room);
-        }
-
-        const part = room.participants.find(
-          (p) => p.id === params.p_participant_id && p.session_token === params.p_session_token
-        );
-        if (!part) throw new Error('Sitzung abgelaufen. Bitte erneut beitreten.');
-
-        if (fnName === 'get_student_state') {
-          if (demoBotStep(room, false)) saveDemoDb(db);
-          return demoBuildStudentState(room, part);
-        }
-
-        if (fnName === 'submit_layer1') {
-          const pl = room.pipelines.find(
-            (p) => p.round_number === room.round_number && p.layer1_participant_id === part.id
-          );
-          if (!pl) throw new Error('Keine Aufgabe gefunden.');
-          pl.layer1_sketch = params.p_sketch;
-          pl.layer1_mode = params.p_mode;
-          pl.layer1_submitted_at = Date.now();
-          demoBotStep(room, false);
-          saveDemoDb(db);
-          return demoBuildStudentState(room, part);
-        }
-
-        if (fnName === 'submit_layer2') {
-          const pl = room.pipelines.find(
-            (p) => p.round_number === room.round_number && p.layer2_participant_id === part.id
-          );
-          if (!pl) throw new Error('Keine Aufgabe gefunden.');
-          pl.layer2_features = params.p_features.slice();
-          pl.layer2_submitted_at = Date.now();
-          demoBotStep(room, false);
-          saveDemoDb(db);
-          return demoBuildStudentState(room, part);
-        }
-
-        if (fnName === 'submit_layer3') {
-          const pl = room.pipelines.find(
-            (p) => p.round_number === room.round_number && p.layer3_participant_id === part.id
-          );
-          if (!pl) throw new Error('Keine Aufgabe gefunden.');
-          const weights = room.mode === 'training' && params.p_weights
-            ? cloneWeights(params.p_weights)
-            : cloneWeights(DEFAULT_WEIGHTS);
-          const calc = computeLayer3Math(pl.layer2_features, weights);
-          pl.layer3_weights = weights;
-          pl.layer3_scores = calc.scores;
-          pl.layer3_prediction = calc.winner;
-          pl.layer3_submitted_at = Date.now();
-          demoBotStep(room, false);
-          saveDemoDb(db);
-          return demoBuildStudentState(room, part);
-        }
-
-        throw new Error('Unbekannte Aktion: ' + fnName);
-      }
-
       async function apiCall(fnName, params) {
-        if (IS_DEMO_MODE) return demoRpc(fnName, params);
         return supabaseRpc(fnName, params);
       }
 
@@ -2459,7 +1876,7 @@
           studentNick: '',
           teacherCode: 'INFO10',
           teacherPin: '',
-          teacherCreate: false
+          teacherCreate: true
         }
       };
 
@@ -2545,6 +1962,17 @@
             render();
           }
         } catch (err) {
+          if (err.code === 'P0002' || err.code === '28P01') {
+            stopPolling();
+            clearStudentSession();
+            state.studentSession = null;
+            state.studentState = null;
+            state.view = 'landing';
+            state.landingTab = 'student';
+            state.error = err.message;
+            render();
+            return;
+          }
           if (!silent) {
             state.error = err.message;
             render();
@@ -2575,6 +2003,17 @@
             render();
           }
         } catch (err) {
+          if (err.code === 'P0002' || err.code === '28P01') {
+            stopPolling();
+            clearTeacherSession();
+            state.teacherSession = null;
+            state.teacherDashboard = null;
+            state.view = 'landing';
+            state.landingTab = 'teacher';
+            state.error = err.message;
+            render();
+            return;
+          }
           if (!silent) {
             state.error = err.message;
             render();
@@ -2974,14 +2413,18 @@
         return strip;
       }
 
-      function renderDemoBanner() {
-        if (!IS_DEMO_MODE) return null;
+      function renderConfigBanner() {
+        if (SUPABASE_CONFIG.isConfigured) return null;
         return el('div', { className: 'notice-bar' }, [
           el('span', {}, [
-            el('strong', { text: 'Demo-Modus (lokal im Browser): ' }),
-            'Supabase-Keys in index.html sind noch leer. 2 virtuelle Mitschüler (Lina & Ben) werden simuliert.'
+            el('strong', { text: 'Supabase-Konfiguration erforderlich: ' }),
+            'Führe supabase_setup.sql im Supabase SQL-Editor aus und trage ',
+            el('span', { className: 'mono', text: 'SUPABASE_URL' }),
+            ' und ',
+            el('span', { className: 'mono', text: 'SUPABASE_ANON_KEY' }),
+            ' oben im Konfigurationsblock von index.html ein.'
           ]),
-          el('span', { className: 'muted', text: 'Ohne Server-Kontakt' })
+          el('span', { className: 'muted', text: 'REST/RPC-Modus aktiv' })
         ]);
       }
 
@@ -3056,25 +2499,6 @@
             className: 'topbar-meta',
             text: `Lehrkraft · Raum ${state.teacherSession.code}`
           }));
-          if (IS_DEMO_MODE) {
-            actions.appendChild(el('button', {
-              type: 'button',
-              className: 'btn btn-sm',
-              text: 'Als Schüler testen',
-              onClick: () => {
-                if (state.studentSession) {
-                  state.view = 'student';
-                  refreshStudentState(false);
-                  startPolling();
-                } else {
-                  state.form.studentCode = state.teacherSession.code;
-                  state.view = 'landing';
-                  state.landingTab = 'student';
-                  render();
-                }
-              }
-            }));
-          }
           actions.appendChild(el('button', {
             type: 'button',
             className: 'btn btn-sm',
@@ -3109,18 +2533,7 @@
               el('strong', { text: 'Schicht 3 · Gewichte' }),
               el('span', { text: 'Du entscheidest allein anhand von 5 Zahlen und einer Gewichtstabelle.' })
             ])
-          ]),
-          IS_DEMO_MODE
-            ? el('div', { style: 'margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--ink-secondary);' }, [
-                'Tipp zum schnellen Testen: Öffne links ',
-                el('strong', { text: 'Lehrkraft-Ansicht → Raum anlegen' }),
-                ' (z. B. Code ',
-                el('span', { className: 'mono', text: 'INFO10' }),
-                ', PIN ',
-                el('span', { className: 'mono', text: '1234' }),
-                ') oder tritt rechts direkt als Schüler:in bei.'
-              ])
-            : null
+          ])
         ]);
 
         // Rechte Login-/Startkarte
@@ -3175,7 +2588,12 @@
               el('label', { for: 'student-nick', text: 'Nickname' }),
               nickInput
             ]),
-            el('button', { type: 'submit', className: 'btn btn-primary btn-lg', text: 'Teilnehmen' })
+            el('button', {
+              type: 'submit',
+              className: 'btn btn-primary btn-lg',
+              disabled: !SUPABASE_CONFIG.isConfigured,
+              text: 'Teilnehmen'
+            })
           ]);
           panel.appendChild(form);
         } else {
@@ -3237,6 +2655,7 @@
             el('button', {
               type: 'submit',
               className: 'btn btn-primary btn-lg',
+              disabled: !SUPABASE_CONFIG.isConfigured,
               text: state.form.teacherCreate ? 'Raum anlegen' : 'Dashboard öffnen'
             })
           ]);
@@ -3808,14 +3227,6 @@
             onClick: () => teacherAction('teacher_advance_phase', { p_target_phase: 'reveal' })
           }));
         }
-        if (IS_DEMO_MODE && (phase === 'layer1' || phase === 'layer2' || phase === 'layer3')) {
-          phaseButtons.push(el('button', {
-            type: 'button',
-            className: 'btn',
-            text: 'Demo-Klasse vervollständigen',
-            onClick: () => teacherAction('demo_complete_bots', {})
-          }));
-        }
         if (phase !== 'lobby') {
           phaseButtons.push(el('button', {
             type: 'button',
@@ -3938,7 +3349,7 @@
                   el('span', { className: 'participant-name', text: p.nickname }),
                   el('div', { className: 'row-wrap', style: 'gap: 6px; flex-wrap: nowrap;' }, [
                     el('span', { className: 'participant-state' + (stDone ? ' done' : ''), text: stText }),
-                    phase === 'lobby' && !p.isBot
+                    phase === 'lobby'
                       ? el('button', {
                           type: 'button',
                           className: 'btn btn-sm',
@@ -4088,7 +3499,7 @@
         const app = document.getElementById('app');
         app.textContent = '';
 
-        const banner = renderDemoBanner();
+        const banner = renderConfigBanner();
         if (banner) app.appendChild(banner);
         const err = renderErrorBanner();
         if (err) app.appendChild(err);
@@ -4113,6 +3524,13 @@
       });
 
       (async function init() {
+        if (!SUPABASE_CONFIG.isConfigured) {
+          clearTeacherSession();
+          clearStudentSession();
+          render();
+          return;
+        }
+
         const savedStudent = loadStudentSession();
         const savedTeacher = loadTeacherSession();
 
@@ -4121,7 +3539,7 @@
           state.view = 'teacher';
           render();
           await refreshTeacherDashboard(false);
-          startPolling();
+          if (state.teacherSession) startPolling();
           return;
         }
 
@@ -4131,13 +3549,8 @@
           state.form.studentNick = savedStudent.nickname || '';
           state.view = 'student';
           render();
-          try {
-            await refreshStudentState(false);
-            startPolling();
-          } catch (_) {
-            state.view = 'landing';
-            render();
-          }
+          await refreshStudentState(false);
+          if (state.studentSession) startPolling();
           return;
         }
 
