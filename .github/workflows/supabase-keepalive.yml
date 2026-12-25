@@ -1,0 +1,69 @@
+name: Supabase Keep-Alive
+
+on:
+  schedule:
+    # Alle 3 Tage um 06:00 UTC (sicher unter der 7-Tage-Pause von Supabase Free)
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: supabase-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Supabase Keep-Alive-RPC aufrufen
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
+            echo "::error::Secrets SUPABASE_URL und SUPABASE_ANON_KEY fehlen in den Repository-Einstellungen (Settings -> Secrets and variables -> Actions)."
+            exit 1
+          fi
+
+          CLEAN_URL="${SUPABASE_URL%/}"
+          CLEAN_URL="${CLEAN_URL%/rest/v1}"
+
+          if ! printf '%s' "${CLEAN_URL}" | grep -Eq '^https://[a-zA-Z0-9-]+\.supabase\.co$'; then
+            echo "::error::SUPABASE_URL muss das Format https://<projekt>.supabase.co haben."
+            exit 1
+          fi
+
+          AUTH_ARGS=()
+          case "${SUPABASE_ANON_KEY}" in
+            eyJ*)
+              AUTH_ARGS=(-H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+              ;;
+          esac
+
+          HTTP_BODY=$(mktemp)
+          trap 'rm -f "${HTTP_BODY}"' EXIT
+
+          HTTP_CODE=$(curl \
+            --silent \
+            --show-error \
+            --max-time 30 \
+            --output "${HTTP_BODY}" \
+            --write-out '%{http_code}' \
+            -X POST "${CLEAN_URL}/rest/v1/rpc/keepalive" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            "${AUTH_ARGS[@]}" \
+            -d '{}')
+
+          echo "HTTP-Status: ${HTTP_CODE}"
+          cat "${HTTP_BODY}"
+          echo ""
+
+          if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
+            echo "::error::Supabase Keep-Alive fehlgeschlagen (HTTP ${HTTP_CODE}). Bitte prüfen, ob die aktualisierte supabase_setup.sql (mit Funktion public.keepalive) ausgeführt wurde."
+            exit 1
+          fi

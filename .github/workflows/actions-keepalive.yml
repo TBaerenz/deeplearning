@@ -1,0 +1,35 @@
+name: GitHub Actions Keep-Alive
+
+on:
+  schedule:
+    # Alle 30 Tage (am 1. jedes Monats um 07:00 UTC) – verhindert das
+    # automatische Deaktivieren geplanter Workflows bei Inaktivität (60/90 Tage)
+    - cron: '0 7 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actions-keepalive
+  cancel-in-progress: false
+
+jobs:
+  keep-workflows-active:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Leeren Aktivitäts-Commit erstellen und pushen
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keep scheduled workflows active [skip ci]"
+          git push origin "HEAD:${DEFAULT_BRANCH}"

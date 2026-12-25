@@ -1457,3 +1457,29 @@ exception
     null;
 end;
 $$;
+
+-- ---------------------------------------------------------------------
+-- 8. Keep-Alive RPC (verhindert die 7-Tage-Inaktivitätspause in Supabase)
+-- ---------------------------------------------------------------------
+-- Führt nur die 24-Stunden-Bereinigung sowie einen leichten Datenbank-Check
+-- aus und gibt keinerlei Raum-, Schüler- oder Lehrkraftdaten zurück.
+create or replace function public.keepalive()
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  v_purged integer;
+begin
+  v_purged := public._purge_expired_rooms();
+  perform 1 from public.rooms limit 1;
+  return jsonb_build_object(
+    'ok', true,
+    'purged_rooms', v_purged,
+    'checked_at', now()
+  );
+end;
+$$;
+
+grant execute on function public.keepalive() to anon, authenticated;
