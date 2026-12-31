@@ -1459,10 +1459,22 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------
--- 8. Keep-Alive RPC (verhindert die 7-Tage-Inaktivitätspause in Supabase)
+-- 8. Keep-Alive-Tabelle & RPC (verhindert 7-Tage-Inaktivitätspause)
 -- ---------------------------------------------------------------------
--- Führt nur die 24-Stunden-Bereinigung sowie einen leichten Datenbank-Check
--- aus und gibt keinerlei Raum-, Schüler- oder Lehrkraftdaten zurück.
+-- Dummy-Tabelle nur für einen technischen Zeitstempel pro Keep-Alive-Lauf
+-- (enthält keinerlei Raum-, Schüler- oder Lehrkraftdaten; für anon gesperrt).
+create table if not exists public.keepalive_log (
+  id bigint generated always as identity primary key,
+  pinged_at timestamptz not null default now(),
+  note text not null default 'keepalive'
+);
+
+alter table public.keepalive_log enable row level security;
+revoke all on table public.keepalive_log from anon, authenticated;
+
+-- Fügt einen neuen Zeitstempel-Eintrag ein (echte Schreibaktivität für
+-- Supabase), löscht alte Keep-Alive-Einträge (> 30 Tage) sowie abgelaufene
+-- Räume (> 24 Stunden) und gibt keine Nutzerdaten zurück.
 create or replace function public.keepalive()
 returns jsonb
 language plpgsql
@@ -1471,11 +1483,22 @@ set search_path = public, extensions
 as $$
 declare
   v_purged integer;
+  v_id bigint;
+  v_pinged_at timestamptz;
 begin
+  insert into public.keepalive_log (pinged_at, note)
+  values (now(), 'keepalive')
+  returning id, pinged_at into v_id, v_pinged_at;
+
+  delete from public.keepalive_log
+   where pinged_at < now() - interval '30 days';
+
   v_purged := public._purge_expired_rooms();
-  perform 1 from public.rooms limit 1;
+
   return jsonb_build_object(
     'ok', true,
+    'id', v_id,
+    'pinged_at', v_pinged_at,
     'purged_rooms', v_purged,
     'checked_at', now()
   );
