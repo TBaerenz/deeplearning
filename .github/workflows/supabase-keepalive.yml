@@ -2,11 +2,17 @@ name: Supabase Keep-Alive
 
 on:
   schedule:
-    # Alle 3 Tage um 06:00 UTC (sicher unter der 7-Tage-Pause von Supabase Free)
-    - cron: '0 6 */3 * *'
+    # Alle 2 Tage zu einer ruhigen Uhrzeit (11:17 UTC) – sicher unter der 7-Tage-Pause von Supabase Free
+    - cron: '17 11 */2 * *'
+  push:
+    branches:
+      - main
+    paths:
+      - '.github/workflows/supabase-keepalive.yml'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: supabase-keepalive
@@ -17,53 +23,118 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Repository auschecken (nur für Fallback auf öffentliche index.html-Konfiguration)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
       - name: Supabase Keep-Alive-RPC aufrufen
         env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SECRET_URL: ${{ secrets.SUPABASE_URL }}
+          SECRET_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           set -euo pipefail
 
-          if [ -z "${SUPABASE_URL}" ] || [ -z "${SUPABASE_ANON_KEY}" ]; then
-            echo "::error::Secrets SUPABASE_URL und SUPABASE_ANON_KEY fehlen in den Repository-Einstellungen (Settings -> Secrets and variables -> Actions)."
+          # Hilfsfunktion: entfernt Zeilenumbrüche, führende/abschließende Leerzeichen und versehentliche Anführungszeichen
+          sanitize_value() {
+            local v="${1:-}"
+            v="$(printf '%s' "${v}" | tr -d '\r\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            if [[ "${v}" == \"*\" && "${v}" == *\" ]] || [[ "${v}" == \'*\' && "${v}" == *\' ]]; then
+              v="${v:1:${#v}-2}"
+            fi
+            printf '%s' "${v}"
+          }
+
+          RAW_URL="$(sanitize_value "${SECRET_URL}")"
+          RAW_KEY="$(sanitize_value "${SECRET_KEY}")"
+
+          if [ -z "${RAW_URL}" ] || [ -z "${RAW_KEY}" ]; then
+            echo "::notice::Keine vollständigen Repository-Secrets (SUPABASE_URL / SUPABASE_ANON_KEY) gefunden – lese öffentliche Client-Konfiguration aus index.html."
+            EXTRACTED="$(node -e '
+              const fs = require("fs");
+              const html = fs.readFileSync("index.html", "utf8");
+              const u = html.match(/const\s+SUPABASE_URL\s*=\s*[\x27"]([^\x27"]+)[\x27"]/);
+              const k = html.match(/const\s+SUPABASE_ANON_KEY\s*=\s*[\x27"]([^\x27"]+)[\x27"]/);
+              if (u && k) console.log(u[1] + "\n" + k[1]);
+            ')"
+            if [ -n "${EXTRACTED}" ]; then
+              [ -z "${RAW_URL}" ] && RAW_URL="$(sanitize_value "$(printf '%s\n' "${EXTRACTED}" | sed -n '1p')")"
+              [ -z "${RAW_KEY}" ] && RAW_KEY="$(sanitize_value "$(printf '%s\n' "${EXTRACTED}" | sed -n '2p')")"
+            fi
+          fi
+
+          if [ -z "${RAW_URL}" ] || [ -z "${RAW_KEY}" ]; then
+            echo "::error::Weder Repository-Secrets (SUPABASE_URL / SUPABASE_ANON_KEY) noch Werte in index.html gefunden."
             exit 1
           fi
 
-          CLEAN_URL="${SUPABASE_URL%/}"
-          CLEAN_URL="${CLEAN_URL%/rest/v1}"
+          # Werte in Logs maskieren
+          echo "::add-mask::${RAW_KEY}"
+
+          # Trailing-Slashes und optionales /rest/v1 sauber entfernen
+          CLEAN_URL="$(printf '%s' "${RAW_URL}" | sed -E 's#/*$##; s#/rest/v1/*$##; s#/*$##')"
 
           if ! printf '%s' "${CLEAN_URL}" | grep -Eq '^https://[a-zA-Z0-9-]+\.supabase\.co$'; then
-            echo "::error::SUPABASE_URL muss das Format https://<projekt>.supabase.co haben."
+            echo "::error::SUPABASE_URL hat ein ungültiges Format (erwartet: https://<projekt>.supabase.co)."
             exit 1
           fi
 
-          AUTH_ARGS=()
-          case "${SUPABASE_ANON_KEY}" in
+          CURL_ARGS=(
+            --silent
+            --show-error
+            --max-time 30
+            --retry 3
+            --retry-delay 5
+            --retry-connrefused
+            -X POST "${CLEAN_URL}/rest/v1/rpc/keepalive"
+            -H "apikey: ${RAW_KEY}"
+            -H "Content-Type: application/json"
+            -d '{}'
+          )
+
+          # Legacy-JWT-Keys (eyJ...) zusätzlich als Bearer-Token senden; publishable keys nur via apikey
+          case "${RAW_KEY}" in
             eyJ*)
-              AUTH_ARGS=(-H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+              CURL_ARGS+=(-H "Authorization: Bearer ${RAW_KEY}")
               ;;
           esac
 
-          HTTP_BODY=$(mktemp)
+          HTTP_BODY="$(mktemp)"
           trap 'rm -f "${HTTP_BODY}"' EXIT
 
-          HTTP_CODE=$(curl \
-            --silent \
-            --show-error \
-            --max-time 30 \
-            --output "${HTTP_BODY}" \
-            --write-out '%{http_code}' \
-            -X POST "${CLEAN_URL}/rest/v1/rpc/keepalive" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Content-Type: application/json" \
-            "${AUTH_ARGS[@]}" \
-            -d '{}')
+          set +e
+          HTTP_CODE="$(curl "${CURL_ARGS[@]}" --output "${HTTP_BODY}" --write-out '%{http_code}')"
+          CURL_EXIT=$?
+          set -e
 
-          echo "HTTP-Status: ${HTTP_CODE}"
+          echo "curl Exit-Code: ${CURL_EXIT}"
+          echo "HTTP-Status: ${HTTP_CODE:-keine Antwort}"
           cat "${HTTP_BODY}"
           echo ""
 
-          if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
-            echo "::error::Supabase Keep-Alive fehlgeschlagen (HTTP ${HTTP_CODE}). Bitte prüfen, ob die aktualisierte supabase_setup.sql (mit Funktion public.keepalive) ausgeführt wurde."
+          if [ "${CURL_EXIT}" -ne 0 ]; then
+            echo "::error::Verbindung zu Supabase fehlgeschlagen (curl Exit ${CURL_EXIT}). Projekt pausiert oder Netzwerkfehler?"
             exit 1
           fi
+
+          if [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
+            case "${HTTP_CODE}" in
+              401|403)
+                echo "::error::Supabase hat den Schlüssel abgelehnt (HTTP ${HTTP_CODE}). Bitte SUPABASE_ANON_KEY prüfen."
+                ;;
+              404)
+                echo "::error::RPC public.keepalive nicht gefunden (HTTP 404). Bitte supabase_setup.sql im Supabase SQL-Editor ausführen."
+                ;;
+              *)
+                echo "::error::Supabase Keep-Alive fehlgeschlagen (HTTP ${HTTP_CODE})."
+                ;;
+            esac
+            exit 1
+          fi
+
+          if ! grep -Eq '"ok"[[:space:]]*:[[:space:]]*true' "${HTTP_BODY}"; then
+            echo "::error::Unerwartete Antwort von public.keepalive."
+            exit 1
+          fi
+
+          echo "Supabase Keep-Alive erfolgreich."
